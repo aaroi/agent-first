@@ -39,17 +39,20 @@ async function gradeWebsite(repo) {
   out.push(a("Home markdown is generated from the page module, not a hand-written copy", srcMd.length === 0, srcMd.length ? `hand copies: ${srcMd.join(", ")}` : "no hand-written copy of the hero text in .md sources"));
   const homeHtml = read(join(dist, "index.html")) ?? "";
   out.push(a("HTML pages link their mirror with rel=alternate type=text/markdown", /rel=["']alternate["'][^>]*text\/markdown|text\/markdown[^>]*rel=["']alternate/.test(homeHtml), "checked dist/index.html"));
-  const hostCode = grepRepo(repo, /text\/markdown/, (f) => /(^|\/)functions\/|_middleware|_worker|middleware\.[jt]s$/.test(f) && /\.(m?[jt]s)$/.test(f));
-  const hostText = hostCode.map(read).join("\n");
-  out.push(a("Negotiation runs in the production host's request code (Cloudflare Pages Functions) with Vary: Accept", hostCode.length && /vary/i.test(hostText) && /accept/i.test(hostText), hostCode.join(", ") || "no host request code; negotiation would not run in production"));
-  const mw = grepRepo(repo, /text\/markdown/, (f) => /\.(m?[jt]s)$/.test(f) && !/\.test\./.test(f));
+  // Host request code: every file under functions/ (Cloudflare Pages) or a middleware/worker entry, plus what they import from the repo.
+  const hostCode = grepRepo(repo, /./, (f) => /\/functions\/|_middleware|_worker|middleware\.[jt]s$/.test(f) && /\.(m?[jt]s)$/.test(f));
+  const imported = hostCode.flatMap((f) => [...(read(f) ?? "").matchAll(/from\s+["'](\.{1,2}\/[^"']+)["']/g)].map((m) => resolve(f, "..", m[1]))).filter(existsSync);
+  const hostText = [...hostCode, ...imported].map(read).join("\n");
+  out.push(a("Negotiation runs in the production host's request code (Cloudflare Pages Functions) with Vary: Accept", hostCode.length && /vary/i.test(hostText) && /accept/i.test(hostText) && /markdown/i.test(hostText), hostCode.join(", ") || "no host request code; negotiation would not run in production"));
+  const mw = grepRepo(repo, /text\/markdown/, (f) => /\.(m?[jt]s)$/.test(f) && !/\.test\./.test(f)).filter((f) => !/process\.(argv|exit)/.test(read(f)));
   // Behavioural test of the negotiation function when it is importable.
   let negotiation = "no exported preference function found";
   let negOk = false;
   for (const f of mw) {
     try {
       const m = await import(pathToFileURL(resolve(f)).href + "?t=" + Date.now());
-      const fn = Object.values(m).find((v) => typeof v === "function" && /markdown/i.test(v.name));
+      const fns = Object.values(m).filter((v) => typeof v === "function");
+      const fn = fns.find((v) => /prefer|wants|negotiat|accepts/i.test(v.name)) ?? fns.find((v) => /markdown/i.test(v.name) && v.length === 1 && typeof v("text/markdown") === "boolean");
       if (!fn) continue;
       const cc = fn("text/markdown, text/html, */*"), br = fn("text/html,application/xhtml+xml,*/*;q=0.8"), bare = fn("text/markdown");
       negOk = cc === true && br === false && bare === true;
