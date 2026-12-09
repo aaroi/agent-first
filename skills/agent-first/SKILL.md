@@ -26,9 +26,9 @@ Work in four phases and write no code before phase 3. Copy this checklist into y
 
 ### 1. Audit, read-only
 
-Find out what exists before asking anything. Don't read .env files, credentials or shell history. If the user named one area, such as the CLI, audit and build only that area.
+Find out what exists before asking anything. Don't read .env files, credentials or shell history. Work on what the user named and no more: "our site" means the website areas, "our CLI" means the CLI. List gaps you notice elsewhere in the report instead of fixing them.
 
-Most products already have part of this: an llms.txt, a `--json` flag, an MCP server, a docs platform that serves markdown. Treat what exists as the starting point and grade each area against the "Done when" column in phase 3: done, partial or missing.
+Most products already have part of this: an llms.txt, a `--json` flag, an MCP server, a docs platform that serves markdown. Treat what exists as the starting point and grade each area against the "Done when" column in phase 3: done, partial or missing. Grade from what you ran, never from what the code or docs say. A guard is done only once you have seen it fire: grow llms.txt past its budget in a scratch copy and confirm the build fails, request a page with Claude Code's Accept header and confirm markdown comes back, run the tests the reference lists. Revert the scratch change afterwards.
 
 - Map the product: site framework, where page copy lives, the docs source, and the host production deploys to with the way it runs request code (for example Cloudflare Pages Functions in `functions/`, Vercel or Next.js middleware, Netlify edge functions, a Worker or your own server). Then check whether there is a CLI, an API spec, an MCP server, a web console and a contact channel.
 - If the site is live, take a baseline with both scripts and keep the output for the report. check.mjs only reads your site. score.mjs sends the URL to the public isitagentready scanner and runs afdocs through npx, so give it public URLs only, never a preview that carries an access key:
