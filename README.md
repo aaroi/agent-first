@@ -46,13 +46,14 @@ node skills/agent-first/scripts/check-cli.mjs ./bin/your-cli
 
 ## Does it work?
 
-We ran three tasks on a sample product with a static site, docs, a CLI and an API spec, once with the skill and once without, and graded each run with checks that build the site and run the CLI:
+We ran four tasks on a sample product with a static site, docs, a CLI and an API spec, once with the skill and once without, and graded each run with checks that build the site and run the CLI:
 
 | Task | With the skill | Without |
 | --- | --- | --- |
 | Make the website, docs and onboarding work for agents | 20/20 | 11/20 |
 | Make the CLI work well for agents | 9/9 | 7/9 |
 | Let agents request access and report bugs | 9/9 | 4/9 |
+| Fix what's wrong on a site that is already mostly agent-ready, without redoing it | 7/7 | 6/7 |
 
 The tasks, the sample product and the grader are in [evals/](evals/).
 
