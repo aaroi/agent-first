@@ -37,13 +37,13 @@ It asks before it pushes, deploys or sends anything.
 
 ## Scripts
 
-Your agent measures its work with these. Each runs on Node 18 or later with nothing to install.
+Your agent measures its work with these, from [skills/agent-first/scripts/](skills/agent-first/scripts/). Each runs on Node 18 or later with nothing to install.
 
-| Run | What it checks |
+| Script | What it checks |
 | --- | --- |
-| `node skills/agent-first/scripts/check.mjs https://example.com` | About 40 checks on your live site, the way an agent meets it. Pages come back as markdown when Claude Code asks, llms.txt fits its budget, the skill matches its digest and the docs MCP server answers without a sign-in. |
-| `node skills/agent-first/scripts/score.mjs https://example.com --target 98` | Runs afdocs and isitagentready, reads your Mintlify Agent Score once you've submitted the site there and fails below your target. Sends your URL to isitagentready. |
-| `node skills/agent-first/scripts/check-cli.mjs ./bin/your-cli` | Runs your CLI the way an agent's shell does, with no terminal and a stdin that never sends anything. Checks that `--json` errors parse, exit codes differ by failure and nothing hangs on a prompt. |
+| `check.mjs` | About 40 checks on your live site, the way an agent meets it. Pages come back as markdown when Claude Code asks, llms.txt fits its budget, the skill matches its digest and the docs MCP server answers without a sign-in. |
+| `score.mjs` | Runs afdocs and isitagentready, reads your Mintlify Agent Score once you've submitted the site there and fails below your target. Sends your URL to isitagentready. |
+| `check-cli.mjs` | Runs your CLI the way an agent's shell does, with no terminal and a stdin that never sends anything. Checks that `--json` errors parse, exit codes differ by failure and nothing hangs on a prompt. |
 
 ## Results
 
