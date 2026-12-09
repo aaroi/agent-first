@@ -99,16 +99,9 @@ The human never fills in a form. Count a delivered `topic: access` message as yo
 
 ## Answering with an agent
 
-Post every message and inbound email to your support address, into one team channel. Your support agent then:
+Post every message, including email to your support address, into the channel where your team already works. Your own support agent reads each one and drafts the reply, and it can draft actions such as adding someone to the access list or a welcome email. It can also draft check-ins from usage, such as a note to someone who got access three days ago and hasn't created anything yet.
 
-- Drafts a reply to every new message without being asked, before anyone picks it up.
-- Sends only after a person on an allowlist approves in the thread. The draft carries its own send state (a hash of the reply's fields, pending, sending or sent) so a crash mid-send can't send twice and an ambiguous send is never retried automatically.
-- Acts through narrow internal endpoints, one token per capability (add people to the access list, raise a limit, read usage facts). Each endpoint answers facts and decides nothing, records which human asked and keeps personal data out of logs.
-- Drafts daily check-ins from usage facts, such as someone who got access three days ago and hasn't created anything and sends them to one person to approve.
-
-For inbound email, verify the provider's webhook signature with a tolerance window that covers its whole retry schedule, remember delivered tokens to drop replays and answer forged posts with the status the provider never retries.
-
-Keep the human in the loop on every reply while the agent learns from the conversations. The approval step is also your defense against a message steering the reply.
+A person approves every reply and action before it goes out. Keep it that way while the agent learns from the conversations, since the approval step also stops a message from steering the reply. Give the agent only the access each task needs, and keep personal data out of its logs.
 
 ## Tests that fail the build
 
