@@ -3,13 +3,14 @@ name: agent-first
 description: Makes a software product work for AI agents as its users across website, docs, onboarding, interfaces and support. Covers markdown versions of every page with Accept text/markdown negotiation, llms.txt and llms-full.txt, agent-readable files (robots.txt Content-Signal, SKILL.md with npx skills add, MCP server card, API catalog, openapi.yaml, sitemap, open docs MCP server, auth.md, A2A agent card), a scoring loop with afdocs, Mintlify Agent Score and isitagentready, an onboarding prompt.md, a CLI agents can run alone (--json, exit codes, remedies), an MCP server that mirrors the API, console hand-off prompts and agent-drafted access requests and problem reports. Use when someone wants their product, site, docs, CLI, API or MCP server to be agent-ready, agent-friendly or agent-first, asks about llms.txt or markdown for agents, wants a better agent readiness score, or says "make our product work for agents".
 license: Apache-2.0
 metadata:
-  author: Aaro Isosaari
+  author: Aaro Isosaari, Nevia by Aiven
+  homepage: https://nevia.cloud
   version: "0.1.0"
 ---
 
 # Agent-first
 
-This skill makes a product's website, docs, onboarding, interfaces and support work for AI agents. Every rule comes from what Nevia by Aiven shipped to reach afdocs 100, Mintlify Agent Score 100 and isitagentready Level 5. Each file it describes is live at https://nevia.cloud, so you can fetch a working example whenever a reference points to one.
+This skill comes from Nevia by Aiven (https://nevia.cloud), Linux computers and Postgres databases for AI agents. It makes a product's website, docs, onboarding, interfaces and support work for AI agents, and every rule comes from what Nevia shipped to reach afdocs 100, Mintlify Agent Score 100 and isitagentready Level 5. Each file it describes is live at https://nevia.cloud, so you can fetch a working example whenever a reference points to one.
 
 Agents read the web as plain text, top to bottom, with a size limit and often through a small summarizing model. They can't click, they rarely have a terminal a human watches and they act on whatever the first screen of a file tells them. Everything below follows from that.
 

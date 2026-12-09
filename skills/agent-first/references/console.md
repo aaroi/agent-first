@@ -17,11 +17,11 @@ Sync engine.
 
 1. **Let a sync engine keep the console live.** Changes made through the CLI, MCP or API appear in the console without a refresh. Nevia uses Zero by Rocicorp; ElectricSQL or any logical-replication sync works the same way. The console never polls the API for state.
 
-2. **One database, one publication.** Every write path lands in the database your sync engine replicates. Replicate a publication with an explicit column list: engine identifiers, credentials, idempotency responses and auth subjects never enter the cache. Secret values never rest in the replicated database at all.
+2. **One database, one publication.** Every write path lands in the database your sync engine replicates. Replicate an explicit column list, so credentials and other internal columns never reach the client cache. Secret values never rest in the replicated database at all.
 
 3. **Mirror permissions and filter every query.** Mirror the permission store into the replicated tables and filter every query by user, so row-level visibility is enforced in queries and not in the client. A stale permission mirror answers forbidden until it is fresh again.
 
-4. **Console writes replay through the public API.** Every write from the console replays through the public API as the caller, so the API handler stays the only writer. The replayed call carries the caller's credential and an idempotency key derived from the client mutation id (Nevia's shape: `zero:<clientID>:<id>`), so the same work never runs twice across retries. Run the replay outside the sync transaction.
+4. **Console writes replay through the public API.** Every write from the console replays through the public API as the caller, so the API handler stays the only writer. The replayed call carries the caller's credential and an idempotency key derived from the client mutation id, so the same work never runs twice across retries. Run the replay outside the sync transaction.
 
 5. **One client per session that never gives up.** Create the sync client once and let it survive reconnects, token expiry and backend restarts. Retries double from 1 s to 30 s and an expired token resumes with the renewed session without a toast.
 
@@ -111,7 +111,6 @@ Sync client behavior: retries double from 1 s to 30 s; `needs-auth` resumes at o
 
 ## Gotchas
 
-- **The sync engine listens on its own port.** Only the console reaches it, never the public API. Creating a private-key principal is refused through the sync path and stays REST-only, so the key never reaches the cache.
 - **The engine does not notice `ALTER PUBLICATION`.** Hash the replicated columns and roll the cache when the hash changes, because a publication-shape change would otherwise ship silently.
 - **Replays run outside the transaction.** Ten concurrent pushes inside one transaction would hang the API; the transaction records the result and the handler runs after it.
 - **Vendored copies drift.** When the site and console live in separate repos, shared components get copied across repos and drift. Ship shared UI as a package or keep both in one repo.

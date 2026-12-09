@@ -49,7 +49,7 @@ type ToolHints =
 
 13. **Every tool advertises an `outputSchema`.** Results are pretty JSON text plus `structuredContent` matching the schema, so text-only and structured clients read the same result.
 
-14. **Budget `tools/list`.** It is prompt text a client loads before the agent does anything. Measure the rendered list exactly as sent and fail the build over budget (Nevia: 190,000 total characters, 94,000 prose). A genuinely larger surface earns a bigger list only when the documented figure and the test move in the same change. Keep the output schemas and trim the prose; point long semantics at docs that already own them.
+14. **Budget `tools/list`.** It is prompt text a client loads before the agent does anything. Measure the rendered list exactly as sent and fail the build over budget. A genuinely larger surface earns a bigger list only when the documented figure and the test move in the same change. Keep the output schemas and trim the prose; point long semantics at docs that already own them.
 
 15. **`wait` with bounded polling.** A tool whose route answers with an operation takes `wait` (default true) and polls immediately, then 1 s, 2 s, then every 3 s, bounded by a call budget under the client timeout (Nevia: 45 s under the SDK's 60 s). Outcomes are exhaustive: `completed` re-reads the resource by id, `failed` shapes an isError result from the operation's error and `accepted` names the operation id in `next_steps` and says not to call the tool again. An unanswered mutation returns its timeout error; unknown is never guessed and only a successful response carrying an operation can be `accepted`.
 
