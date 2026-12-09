@@ -4,7 +4,7 @@ An agent skill that makes your product one AI agents love to use, from the websi
 
 Paste this into your coding agent:
 
-> Install the skill with `npx skills add aaroi/agent-first` and use it to make our website, docs, onboarding and interfaces top-tier for AI agents.
+> Install the skill with `npx skills add aaroi/agent-first` and use it to make AI agents love our website, docs, onboarding and interfaces.
 
 Or install it yourself:
 
@@ -12,7 +12,7 @@ Or install it yourself:
 npx skills add aaroi/agent-first
 ```
 
-> Use the agent-first skill to make our website and docs top-tier for AI agents.
+> Use the agent-first skill to make AI agents love our website and docs.
 
 Your agent then:
 
@@ -41,7 +41,7 @@ Your agent measures its work with these. Each runs on Node 18 or later with noth
 
 | Run | What it checks |
 | --- | --- |
-| `node skills/agent-first/scripts/check.mjs https://example.com` | About 40 checks on your live site, the way an agent meets it. Pages come back as markdown when Claude Code asks, llms.txt fits its budget, the skill matches its digest and the docs MCP server answers without a sign-in. Exits 1 on any failure, so it works as a CI gate. |
+| `node skills/agent-first/scripts/check.mjs https://example.com` | About 40 checks on your live site, the way an agent meets it. Pages come back as markdown when Claude Code asks, llms.txt fits its budget, the skill matches its digest and the docs MCP server answers without a sign-in. |
 | `node skills/agent-first/scripts/score.mjs https://example.com --target 98` | Runs afdocs and isitagentready, reads your Mintlify Agent Score once you've submitted the site there and fails below your target. Sends your URL to isitagentready. |
 | `node skills/agent-first/scripts/check-cli.mjs ./bin/your-cli` | Runs your CLI the way an agent's shell does, with no terminal and a stdin that never sends anything. Checks that `--json` errors parse, exit codes differ by failure and nothing hangs on a prompt. |
 
@@ -68,4 +68,4 @@ A blog post on how we built it comes out on December 14, 2026.
 
 ## License
 
-[Apache 2.0](LICENSE)
+[Apache 2.0](LICENSE). Copyright 2026 Aiven Oy.
