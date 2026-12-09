@@ -1,20 +1,27 @@
 # agent-first
 
-An agent skill that makes your product work for AI agents: website, docs, onboarding, CLI, API, MCP server, console and support.
+An agent skill that makes your product one AI agents love to use, from the website and docs to onboarding, CLI, API, MCP server, console and support.
 
 Paste this into your coding agent:
 
-> Install the skill with `npx skills add aaroi/agent-first` and use it to make our website, docs, onboarding and interfaces work for agents.
+> Install the skill with `npx skills add aaroi/agent-first` and use it to make our website, docs, onboarding and interfaces top-tier for AI agents.
 
-Or install it yourself and ask for one area:
+Or install it yourself:
 
 ```bash
 npx skills add aaroi/agent-first
 ```
 
-> Use the agent-first skill to make our CLI work for agents.
+> Use the agent-first skill to make our website and docs top-tier for AI agents.
 
-The agent audits your repo and your live site read-only, takes baseline scores, asks you everything it needs in one round with a recommendation for each answer, then builds one area at a time and scores again until the targets hold. It asks before pushing, deploying or sending anything.
+Your agent then:
+
+1. Audits your repo and live site without changing anything, and takes baseline scores.
+2. Asks you everything at once, with a recommendation for each answer.
+3. Builds one area at a time, keeping what already works.
+4. Scores again until the targets hold.
+
+It asks before it pushes, deploys or sends anything.
 
 ## What it covers
 
@@ -30,23 +37,17 @@ The agent audits your repo and your live site read-only, takes baseline scores, 
 
 ## Scripts
 
-The skill ships three scripts your agent runs to measure progress. You can run them yourself too. They need Node 18 or later and nothing else.
+Your agent measures its work with these. Each runs on Node 18 or later with nothing to install.
 
-`check.mjs` checks your live site the way an agent meets it, in about 40 checks: whether pages answer in markdown when Claude Code asks for it, whether llms.txt fits its budget, whether the skill's digest matches its file and whether your docs MCP server answers without a sign-in. It exits 1 on any failure, so it works as a CI gate.
+| Script | What it checks |
+| --- | --- |
+| `check.mjs` | About 40 checks on your live site, the way an agent meets it: pages come back as markdown when Claude Code asks, llms.txt fits its budget, the skill matches its digest, the docs MCP server answers without a sign-in. Exits 1 on any failure, so it works as a CI gate. |
+| `score.mjs` | Runs afdocs and isitagentready, reads your Mintlify Agent Score once you've submitted the site there, and fails below your target. Sends your URL to isitagentready. |
+| `check-cli.mjs` | Runs your CLI the way an agent's shell does, with no terminal and a stdin that never sends anything: `--json` errors parse, exit codes differ by failure and nothing hangs on a prompt. |
 
 ```bash
 node skills/agent-first/scripts/check.mjs https://example.com
-```
-
-`score.mjs` runs afdocs and isitagentready, reads your Mintlify Agent Score once you've submitted the site there, and fails below your target. It runs afdocs locally and sends your URL to isitagentready.
-
-```bash
 node skills/agent-first/scripts/score.mjs https://example.com --target 98
-```
-
-`check-cli.mjs` runs your CLI the way an agent's shell does, with no terminal and an open stdin that never sends anything. It checks that `--json` errors parse, exit codes differ by failure and nothing hangs on a prompt.
-
-```bash
 node skills/agent-first/scripts/check-cli.mjs ./bin/your-cli
 ```
 
@@ -69,4 +70,4 @@ Every rule comes from how we built [Nevia by Aiven](https://nevia.cloud), a new 
 
 ## License
 
-Apache 2.0, copyright Aiven Oy. Built by the team behind [Nevia by Aiven](https://nevia.cloud). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache 2.0, copyright Aiven Oy. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
