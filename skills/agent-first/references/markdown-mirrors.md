@@ -40,38 +40,30 @@ Step 4 runs in the request path of the host production deploys to, never only in
 
 ## Formats
 
-The preference test, in full. Markdown must be named (`text/markdown` or `text/x-markdown`) with q > 0 and it beats the q that applies to HTML: its own entry, else `text/*`, else `*/*`, else 0.
+The preference test. Write it as one small pure function, `prefersMarkdown(accept)`, that your request code and your tests both import. The rules:
 
-```ts
-export function prefersMarkdown(accept: string | null): boolean {
-  if (!accept) return false;
-  let markdown = -1, html = -1, text = -1, any = -1;
-  let markdownFirst = false;
-  for (const part of accept.split(",")) {
-    const [rawType, ...params] = part.trim().split(";");
-    const type = rawType.trim().toLowerCase();
-    const qParam = params.map(p => p.trim()).find(p => p.toLowerCase().startsWith("q="));
-    const parsed = qParam ? Number.parseFloat(qParam.slice(2)) : 1;
-    const q = Number.isFinite(parsed) ? Math.min(1, Math.max(0, parsed)) : 0;
-    if (type === "text/markdown" || type === "text/x-markdown") {
-      if (markdown < 0 && html < 0) markdownFirst = true;   // listed before any html
-      markdown = Math.max(markdown, q);
-    } else if (type === "text/html") html = Math.max(html, q);
-    else if (type === "text/*") text = Math.max(text, q);
-    else if (type === "*/*") any = Math.max(any, q);
-  }
-  if (markdown <= 0) return false;                          // q=0 or absent: HTML
-  const htmlQ = html >= 0 ? html : text >= 0 ? text : any >= 0 ? any : 0;
-  return markdown > htmlQ || (markdown === htmlQ && (html < 0 || markdownFirst));
-}
-```
+1. Markdown must be named (`text/markdown` or `text/x-markdown`, case-insensitive) with q above 0. A wildcard alone never means markdown.
+2. Markdown wins when its q beats the q that applies to HTML: HTML's own entry, else `text/*`, else `*/*`, else 0.
+3. On a tie with a named `text/html`, the type listed first wins. Claude Code's WebFetch sends `text/markdown, text/html, */*` and means markdown.
+4. On a tie with only a wildcard, markdown wins, since a named type is more specific.
+5. No header, or a header that never names markdown, gets HTML. Browsers never name it, so they always get HTML.
 
-On a tie with a named `text/html`, the type listed FIRST wins. On a tie with a wildcard, markdown wins because a named type is more specific. Browsers never name text/markdown, so they still get HTML.
+Pin it with a table test:
 
-Pinned test cases. Nevia's suite holds 9 true and 10 false cases in both directions. The ones that matter most:
-
-- True: `text/markdown`. `TEXT/MARKDOWN`, because types are case-insensitive. `text/x-markdown`, accepted for ecosystem drift. `text/markdown, text/html, */*`, which is Claude Code's WebFetch header and the first-listed type wins the tie.
-- False: no header at all. A browser's usual `text/html,application/xhtml+xml,*/*;q=0.8`. `text/markdown;q=0.5, text/*;q=0.8`, where markdown's q loses to `text/*`.
+| Accept | Markdown? |
+| --- | --- |
+| `text/markdown` | yes |
+| `TEXT/MARKDOWN` | yes |
+| `text/x-markdown` | yes |
+| `text/markdown, text/html, */*` (Claude Code) | yes, listed first |
+| `text/html, text/markdown` | no, HTML listed first |
+| `text/markdown, */*` | yes |
+| `text/markdown;q=0.9, text/html;q=0.8` | yes |
+| no header | no |
+| `text/html,application/xhtml+xml,*/*;q=0.8` (a browser) | no |
+| `*/*` | no |
+| `text/markdown;q=0` | no |
+| `text/markdown;q=0.5, text/*;q=0.8` | no, `text/*` wins |
 
 The markdown 404 body, live at https://nevia.cloud/docs/no-such-page.md with status 404, `Content-Type: text/markdown; charset=utf-8` and `Cache-Control: no-store`:
 
@@ -105,7 +97,7 @@ cache-control: public, max-age=300
 
 ## Tests that fail the build
 
-- The `prefersMarkdown` suite pins 9 true and 10 false cases in both directions, including the Claude Code header and the browser header.
+- The `prefersMarkdown` table test covers every row above, including the Claude Code header and the browser header.
 - The mirror-path suite pins `/` to `/index.md`, the docs root to `/docs.md`, `/docs/logo.webp` as not a page and trailing-slash cases.
 - The canonical-path suite rejects `%2e%2e`, `..%5C`, `//` and bad encodings with a 400.
 - The middleware suite asserts cache headers per tier, the Link header contents per page and that the markdown 404 is `no-store` and key-free.
