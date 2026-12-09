@@ -42,7 +42,19 @@ node skills/agent-first/scripts/score.mjs https://example.com --target 98
 node skills/agent-first/scripts/check-cli.mjs ./bin/your-cli
 ```
 
-`check.mjs` sends only GET requests and two unauthenticated JSON-RPC calls to your own site. `score.mjs` sends your URL to afdocs (run locally with npx) and to isitagentready's public API.
+`check.mjs` reads your site, the URLs its discovery files point to and its `/mcp` paths. `score.mjs` runs afdocs locally with npx and sends your URL to isitagentready's public API.
+
+## Does it work?
+
+We ran three tasks on a sample product with a static site, docs, a CLI and an API spec, once with the skill and once without, and graded each run with checks that build the site and run the CLI:
+
+| Task | With the skill | Without |
+| --- | --- | --- |
+| Make the website, docs and onboarding work for agents | 20/20 | 11/20 |
+| Make the CLI work well for agents | 9/9 | 7/9 |
+| Let agents request access and report bugs | 9/9 | 4/9 |
+
+The tasks, the sample product and the grader are in [evals/](evals/).
 
 ## Where it comes from
 

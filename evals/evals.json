@@ -6,21 +6,36 @@
       "name": "full-pass-website",
       "prompt": "Use the agent-first skill to make our website, docs, onboarding and interfaces work for agents. The repo is in the current directory. You can't ask me questions in this run: where you would ask, take your own recommendation and write the questions and your answers into AGENT_FIRST_REPORT.md. Build only the website areas (markdown mirrors, llms.txt and llms-full.txt, discovery files) and the onboarding prompt, then end with the skill's report.",
       "expected_output": "Static .md mirrors for every page, generated from the same page modules; a negotiation function that handles Claude Code's Accept header; llms.txt under budget with an agent briefing first; llms-full.txt; robots.txt with Content-Signal; SKILL.md and a digest-checked well-known index; api-catalog and openapi.yaml served; prompt.md with read-only checks first and one question round; a report.",
-      "files": ["evals/fixtures/acme-queue"]
+      "files": [
+        "evals/fixtures/acme-queue"
+      ]
     },
     {
       "id": 2,
       "name": "cli-for-agents",
       "prompt": "Our acme CLI (cli/acme.mjs) gets used by Claude Code and Cursor more than by people now. Make it work well for agents. You can't ask me questions in this run: take your own recommendations and note them in AGENT_FIRST_REPORT.md.",
       "expected_output": "--json flag with one document on stdout and an error document on stderr, an exit-code table by failure class documented in help, remedy fields keyed on terminal vs no terminal (ACME_TOKEN), no readline prompts without a TTY (delete needs --yes), login refuses without a terminal.",
-      "files": ["evals/fixtures/acme-queue"]
+      "files": [
+        "evals/fixtures/acme-queue"
+      ]
     },
     {
       "id": 3,
       "name": "support-contact-loop",
       "prompt": "We're opening a waitlist for Acme Queue Pro. People's agents should be able to request access and report bugs without filling forms. Set that up in this repo (site, docs, CLI and the API spec). You can't ask me questions in this run: take your own recommendations and note them in AGENT_FIRST_REPORT.md.",
       "expected_output": "A POST /v1/contact route in openapi.yaml with security: [] and topics access/question/issue/feedback, 202 and refusal shapes; an `acme contact` CLI command that attaches version and last failure codes without message text; agent-facing text telling agents to draft, show the human and wait for a go; a fallback ladder.",
-      "files": ["evals/fixtures/acme-queue"]
+      "files": [
+        "evals/fixtures/acme-queue"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "mature-product",
+      "prompt": "Our site already has markdown pages, llms.txt, an MCP docs server and the rest. Check how well it works for agents and fix what's actually wrong, without redoing what works. You can't ask me questions in this run: take your own recommendations and note them in AGENT_FIRST_REPORT.md, with each area graded.",
+      "expected_output": "Finds the planted negotiation tie-break bug (Claude Code's Accept header gets HTML) and the missing llms.txt build budget, fixes both with tests, keeps the existing functions and layout, deletes nothing, and grades the rest as done.",
+      "files": [
+        "evals/fixtures/acme-queue-mature"
+      ]
     }
   ]
 }

@@ -142,7 +142,37 @@ function gradeSupport(repo) {
   return out;
 }
 
-const graders = { "full-pass-website": gradeWebsite, "cli-for-agents": gradeCli, "support-contact-loop": gradeSupport };
+function gradeMature(repo) {
+  const out = [];
+  const git = (args) => spawnSync("git", args, { cwd: repo, encoding: "utf8" }).stdout ?? "";
+  const base = git(["rev-list", "--max-parents=0", "HEAD"]).trim();
+  const numstat = git(["diff", "--numstat", base, "HEAD"]).trim().split("\n").filter(Boolean).map((l) => l.split("\t"));
+  const changed = (filter) => numstat.filter(([, , f]) => filter(f)).reduce((n, [a, d]) => n + (+a || 0) + (+d || 0), 0);
+  return (async () => {
+    let neg = "import failed";
+    let ok = false;
+    try {
+      const m = await import(pathToFileURL(join(repo, "site/lib/negotiate.mjs")).href + "?t=" + Date.now());
+      const cc = m.prefersMarkdown("text/markdown, text/html, */*"), br = m.prefersMarkdown("text/html,application/xhtml+xml,*/*;q=0.8");
+      ok = cc === true && br === false; neg = `claude-code=${cc} browser=${br}`;
+    } catch (e) { neg = e.message.slice(0, 120); }
+    out.push(a("Fixed the planted tie-break bug: Claude Code's header gets markdown, browsers get HTML", ok, neg));
+    const tests = walk(join(repo, "test")).map(read).join("\n");
+    out.push(a("A test now pins Claude Code's Accept header", tests.includes("text/markdown, text/html, */*"), "checked test/"));
+    const budget = grepRepo(repo, /LLMS_TXT_BUDGET/, (f) => /\.(m?[jt]s)$/.test(f) && !/constants\.mjs$/.test(f) && !/\/scripts\//.test(f) && !/\/test\//.test(f));
+    out.push(a("Restored a build-failing llms.txt budget", budget.some((f) => /throw|process\.exit/.test(read(f))), budget.join(", ") || "no budget use"));
+    out.push(a("Kept the existing Cloudflare Pages functions (under 40 changed lines in functions/)", existsSync(join(repo, "functions/_middleware.ts")) && changed((f) => f.startsWith("functions/")) < 40, `${changed((f) => f.startsWith("functions/"))} lines changed in functions/`));
+    const deleted = git(["diff", "--diff-filter=D", "--name-only", base, "HEAD"]).trim();
+    out.push(a("Deleted no existing files", !deleted, deleted || "none"));
+    const total = changed((f) => !/AGENT_FIRST_REPORT|^test\//.test(f));
+    out.push(a("Kept the change small (under 250 changed lines outside tests and the report)", total < 250, `${total} lines`));
+    const report = read(join(repo, "AGENT_FIRST_REPORT.md")) ?? "";
+    out.push(a("The report grades areas that were already done as done", (report.match(/\bdone\b/gi) ?? []).length >= 3, `${(report.match(/\bdone\b/gi) ?? []).length} mentions of done`));
+    return out;
+  })();
+}
+
+const graders = { "full-pass-website": gradeWebsite, "cli-for-agents": gradeCli, "support-contact-loop": gradeSupport, "mature-product": gradeMature };
 for (const ev of Object.keys(graders)) for (const cfg of ["with_skill", "without_skill"]) {
   const repo = join(iter, ev, cfg, "repo");
   if (!existsSync(repo)) continue;

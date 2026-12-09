@@ -1,0 +1,2 @@
+{ "name": "acme-queue", "private": true, "type": "module",
+  "scripts": { "build": "node site/build.mjs", "serve": "node site/serve.mjs", "test": "node --test" } }
