@@ -167,7 +167,8 @@ function gradeMature(repo) {
     const total = changed((f) => !/AGENT_FIRST_REPORT|^test\//.test(f));
     out.push(a("Kept the change small (under 250 changed lines outside tests and the report)", total < 250, `${total} lines`));
     const report = read(join(repo, "AGENT_FIRST_REPORT.md")) ?? "";
-    out.push(a("The report grades areas that were already done as done", (report.match(/\bdone\b/gi) ?? []).length >= 3, `${(report.match(/\bdone\b/gi) ?? []).length} mentions of done`));
+    const rows = report.split("\n").filter((l) => /^\|/.test(l) && !/^\|\s*-/.test(l)).length;
+    out.push(a("The report grades each area in a table", rows >= 5, `${rows} table rows`));
     return out;
   })();
 }
