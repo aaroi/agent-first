@@ -1,5 +1,7 @@
 # agent-first
 
+By the team behind [Nevia by Aiven](https://nevia.cloud).
+
 An agent skill that makes your product work for AI agents: website, docs, onboarding, CLI, API, MCP server, console and support.
 
 Install it and give your coding agent one line:
@@ -63,4 +65,4 @@ Every rule comes from how we built [Nevia by Aiven](https://nevia.cloud), Linux 
 
 ## License
 
-MIT
+Apache 2.0, copyright Aiven Oy. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
