@@ -45,7 +45,7 @@ type ToolHints =
   | { readOnlyHint: false; destructiveHint: boolean; idempotentHint: boolean; openWorldHint: boolean };
 ```
 
-12. **Descriptions carry the consent and the retries.** A destructive tool's description says "ask the user". The description is the prompt: it states preconditions, when not to call and what to do after `accepted` (do not call the tool again, follow the operation).
+12. **Descriptions carry the consent and the retries.** A destructive tool's description says "ask the user". The description is the prompt, so it states preconditions, when not to call and what to do after `accepted` (do not call the tool again, follow the operation).
 
 13. **Every tool advertises an `outputSchema`.** Results are pretty JSON text plus `structuredContent` matching the schema, so text-only and structured clients read the same result.
 

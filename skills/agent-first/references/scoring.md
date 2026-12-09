@@ -18,7 +18,7 @@ Three outside scorers measure whether agents can use your product: afdocs, Mintl
 
 2. Expect the scorers to disagree and fix toward all of them. Measured across a dozen docs sites, Mintlify weighs content quality while isitagentready weighs protocol surface. One site held 93/100 on Mintlify and sat at Level 2 on isitagentready; another held 100/100 and stopped at Level 4 because its protocol discovery failed. No single score is the whole picture.
 
-3. Keep check.mjs as the one deterministic gate. It runs in CI against the preview URL and fails the build on any FAIL. The scorers are the outside view: they run by hand or on a schedule against a preview and their failing checks tell you what to build next.
+3. Keep check.mjs as the one deterministic gate. It runs in CI against the preview URL and fails the build on any FAIL. The scorers give the outside view. They run by hand or on a schedule against a preview and their failing checks tell you what to build next.
 
 4. Set internal budgets tighter than the scorer thresholds, on purpose. afdocs passes llms.txt under 50,000 characters and fails above 100,000. A 15,500-character internal budget keeps the file a briefing an agent reads whole and the build fails long before the outside scorer would. The 100,000-character page budget sits at the point where WebFetch truncates a fetched page, so any markdown an agent reads fits whole.
 

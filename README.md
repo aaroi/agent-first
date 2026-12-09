@@ -16,7 +16,7 @@ npx skills add aaroi/agent-first
 
 Your agent then:
 
-1. Audits your repo and live site without changing anything, and takes baseline scores.
+1. Audits your repo and live site without changing anything and takes baseline scores.
 2. Asks you everything at once, with a recommendation for each answer.
 3. Builds one area at a time, keeping what already works.
 4. Scores again until the targets hold.
@@ -39,21 +39,15 @@ It asks before it pushes, deploys or sends anything.
 
 Your agent measures its work with these. Each runs on Node 18 or later with nothing to install.
 
-| Script | What it checks |
+| Run | What it checks |
 | --- | --- |
-| `check.mjs` | About 40 checks on your live site, the way an agent meets it: pages come back as markdown when Claude Code asks, llms.txt fits its budget, the skill matches its digest, the docs MCP server answers without a sign-in. Exits 1 on any failure, so it works as a CI gate. |
-| `score.mjs` | Runs afdocs and isitagentready, reads your Mintlify Agent Score once you've submitted the site there, and fails below your target. Sends your URL to isitagentready. |
-| `check-cli.mjs` | Runs your CLI the way an agent's shell does, with no terminal and a stdin that never sends anything: `--json` errors parse, exit codes differ by failure and nothing hangs on a prompt. |
-
-```bash
-node skills/agent-first/scripts/check.mjs https://example.com
-node skills/agent-first/scripts/score.mjs https://example.com --target 98
-node skills/agent-first/scripts/check-cli.mjs ./bin/your-cli
-```
+| `node skills/agent-first/scripts/check.mjs https://example.com` | About 40 checks on your live site, the way an agent meets it. Pages come back as markdown when Claude Code asks, llms.txt fits its budget, the skill matches its digest and the docs MCP server answers without a sign-in. Exits 1 on any failure, so it works as a CI gate. |
+| `node skills/agent-first/scripts/score.mjs https://example.com --target 98` | Runs afdocs and isitagentready, reads your Mintlify Agent Score once you've submitted the site there and fails below your target. Sends your URL to isitagentready. |
+| `node skills/agent-first/scripts/check-cli.mjs ./bin/your-cli` | Runs your CLI the way an agent's shell does, with no terminal and a stdin that never sends anything. Checks that `--json` errors parse, exit codes differ by failure and nothing hangs on a prompt. |
 
 ## Results
 
-We ran four tasks on a sample product with a static site, docs, a CLI and an API spec, once with the skill and once without, and graded each run with checks that build the site and run the CLI:
+We ran four tasks on a sample product with a static site, docs, a CLI and an API spec, once with the skill and once without. We graded each run with checks that build the site and run the CLI:
 
 | Task | With the skill | Without |
 | --- | --- | --- |
@@ -66,8 +60,12 @@ The tasks, the sample product and the grader are in [evals/](evals/).
 
 ## Where it comes from
 
-Every rule comes from how we built [Nevia by Aiven](https://nevia.cloud), a new cloud for AI agents. As of December 8, 2026, Nevia's site scores 100 on afdocs, 100 on Mintlify's Agent Score and Level 5 on isitagentready and each file the skill describes is live there to read. A blog post on how we built it comes out on December 14, 2026.
+Every rule comes from how we built [Nevia by Aiven](https://nevia.cloud), a new cloud for AI agents. Each file the skill describes is live there to read.
+
+As of December 8, 2026, Nevia's site scores 100 on afdocs, 100 on Mintlify's Agent Score and Level 5 on isitagentready.
+
+A blog post on how we built it comes out on December 14, 2026.
 
 ## License
 
-Apache 2.0, copyright Aiven Oy. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+[Apache 2.0](LICENSE)

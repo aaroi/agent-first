@@ -10,9 +10,9 @@ metadata:
 
 # Agent-first
 
-This skill comes from Nevia by Aiven (https://nevia.cloud), Linux computers and Postgres databases for AI agents. It makes a product's website, docs, onboarding, interfaces and support work for AI agents, and every rule comes from what Nevia shipped to reach afdocs 100, Mintlify Agent Score 100 and isitagentready Level 5. Each file it describes is live at https://nevia.cloud, so you can fetch a working example whenever a reference points to one.
+This skill comes from Nevia by Aiven (https://nevia.cloud), Linux computers and Postgres databases for AI agents. It makes a product's website, docs, onboarding, interfaces and support work for AI agents. Every rule comes from what Nevia shipped to reach afdocs 100, Mintlify Agent Score 100 and isitagentready Level 5. Each file it describes is live at https://nevia.cloud, so you can fetch a working example whenever a reference points to one.
 
-Agents read the web as plain text, top to bottom, with a size limit and often through a small summarizing model. They can't click, they rarely have a terminal a human watches and they act on whatever the first screen of a file tells them. Everything below follows from that.
+Agents read the web as plain text, top to bottom, with a size limit and often through a small summarizing model. They can't click, they rarely have a terminal a human watches and they act on whatever the first screen of a file tells them.
 
 ## Workflow
 
@@ -31,7 +31,7 @@ Find out what exists before asking anything. Don't read .env files, credentials 
 
 Most products already have part of this: an llms.txt, a `--json` flag, an MCP server, a docs platform that serves markdown. Treat what exists as the starting point and grade each area against the "Done when" column in phase 3: done, partial or missing. Grade from what you ran, never from what the code or docs say. A guard is done only once you have seen it fire: grow llms.txt past its budget in a scratch copy and confirm the build fails, request a page with Claude Code's Accept header and confirm markdown comes back, run the tests the reference lists. Revert the scratch change afterwards.
 
-- Map the product: site framework, where page copy lives, the docs source, and the host production deploys to with the way it runs request code (for example Cloudflare Pages Functions in `functions/`, Vercel or Next.js middleware, Netlify edge functions, a Worker or your own server). Then check whether there is a CLI, an API spec, an MCP server, a web console and a contact channel.
+- Map the product: site framework, where page copy lives, the docs source and the host production deploys to with the way it runs request code (for example Cloudflare Pages Functions in `functions/`, Vercel or Next.js middleware, Netlify edge functions, a Worker or your own server). Then check whether there is a CLI, an API spec, an MCP server, a web console and a contact channel.
 - If the site is live, take a baseline with both scripts and keep the output for the report. check.mjs only reads your site. score.mjs sends the URL to the public isitagentready scanner and runs afdocs through npx, so give it public URLs only, never a preview that carries an access key:
   ```bash
   node scripts/check.mjs https://example.com
@@ -43,7 +43,7 @@ Paths are relative to this skill's folder. The scripts need Node 18 or later and
 
 ### 2. One question round
 
-Show a table with one row per area from the map below: its grade (done, partial or missing) with the evidence, your recommendation (build, improve, skip or later) and why in one line. Recommend work only where an area falls short, and name the rule it misses. Then ask everything you need in a single round, each question with your recommendation. If you have a multiple-choice question tool, use it. Typical questions:
+Show a table with one row per area from the map below: its grade (done, partial or missing) with the evidence, your recommendation (build, improve, skip or later) and why in one line. Recommend work only where an area falls short and name the rule it misses. Then ask everything you need in a single round, each question with your recommendation. If you have a multiple-choice question tool, use it. Typical questions:
 
 - Which areas to build now. Recommend the website areas first, since they are the cheapest to build and the scorers measure them.
 - Where previews deploy, so the score loop can run against a real URL.
@@ -56,7 +56,7 @@ Skip any question the audit already answered. Don't ask again later about things
 
 Read the area's reference before touching code, adapt it to the stack you found and keep each area a separate commit.
 
-Extend what exists. Keep its framework, file layout, naming and conventions, including a docs platform or MCP framework the team chose. Change a working piece only when it breaks a rule in the reference, and say which rule. For an area that is already done, add only the missing build-time checks that keep it done. The references give the rule, the exact headers and formats and a working Nevia example.
+Extend what exists. Keep its framework, file layout, naming and conventions, including a docs platform or MCP framework the team chose. Change a working piece only when it breaks a rule in the reference and say which rule. For an area that is already done, add only the missing build-time checks that keep it done. The references give the rule, the exact headers and formats and a working Nevia example.
 
 | Area | Read | Done when |
 | --- | --- | --- |

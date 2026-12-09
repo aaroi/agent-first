@@ -1,6 +1,6 @@
 # Onboarding for the customer's own agent
 
-Your customer already has an onboarding assistant: their own coding agent, which gets better every month without you shipping anything. Onboarding for agents is one served prompt at `/prompt.md` and a one-line pointer to it, placed wherever a person starts. The agent does the work. The human signs in and approves.
+Your customer's own coding agent is already the best onboarding assistant they could have, and it gets better every month without you shipping anything. Onboarding for agents is one served prompt at `/prompt.md` and a one-line pointer to it, placed wherever a person starts. The agent does the work. The human signs in and approves.
 
 ## Contents
 
@@ -39,11 +39,17 @@ Put the line on the home page's main call to action, in the docs quickstart, on 
 
 Start from [the template](../assets/prompt-template.md). Its parts, in order:
 
-**Title and framing.** An H1 naming the product, a link to llms.txt and one sentence in the human's voice: "I sent you here to onboard me onto <Product>, <one-line positioning>."
+### Title and framing
 
-**Step 1, look before asking.** Read-only probes that settle what exists: the CLI's `whoami`, the version of any local tool the first workload needs and whether the product's MCP tools are loaded in this session. Close with "Don't read .env files or shell history." The agent learns whether the person has an account before it asks anything and the last sentence keeps it away from secrets.
+An H1 naming the product, a link to llms.txt and one sentence in the human's voice: "I sent you here to onboard me onto <Product>, <one-line positioning>."
 
-**Step 2, one question round.** "Ask me these together, each with your recommendation. If you have a tool for multiple-choice questions, use it; otherwise a numbered list." Agents with a question tool turn this into a native card the person clicks through. Ask only what the audit can't settle:
+### Step 1, look before asking
+
+Read-only probes that settle what exists: the CLI's `whoami`, the version of any local tool the first workload needs and whether the product's MCP tools are loaded in this session. Close with "Don't read .env files or shell history." The agent learns whether the person has an account before it asks anything and the last sentence keeps it away from secrets.
+
+### Step 2, one question round
+
+"Ask me these together, each with your recommendation. If you have a tool for multiple-choice questions, use it; otherwise a numbered list." Agents with a question tool turn this into a native card the person clicks through. Ask only what the audit can't settle:
 
 - Access and only when step 1 found no account (for gated or early-access products).
 - Path: two or three first workloads plus "something I'm building".
@@ -51,11 +57,17 @@ Start from [the template](../assets/prompt-template.md). Its parts, in order:
 
 Leave out questions the environment answers. Nevia's prompt once asked which interface to use. That is the CLI when the agent has a shell and MCP when it doesn't, so the question went and the agent picks.
 
-**Step 3, access and sign-in.** No account: install the CLI if the agent has a shell, else add the MCP server, linking each install page's `.md`. The human signs in through the browser, then the agent checks `whoami` again. Name the stop conditions precisely ("If the sign-in is denied in the browser, keeps waiting after I finish there, or whoami still shows no account, I have no access yet: request it and stop"). For a gated product, point at the access request in [support.md](support.md).
+### Step 3, access and sign-in
 
-**Step 4, the paths.** Each path is a goal with a check the human can verify, plus the links that carry its commands. Write the check as arithmetic: "create `orders`, add 4 rows, branch it as `orders-staging`, insert a row in the branch, then count both: expect parent 4, branch 5." The agent proves the product works by reporting real output against a stated expectation. "Read the chosen path's pages before running anything, and use their commands instead of guessing flags." For "something I'm building": "ask me what it is in one question, then pick the pages it needs from llms.txt and build the smallest version that runs on <Product>."
+No account: install the CLI if the agent has a shell, else add the MCP server, linking each install page's `.md`. The human signs in through the browser, then the agent checks `whoami` again. Name the stop conditions precisely ("If the sign-in is denied in the browser, keeps waiting after I finish there, or whoami still shows no account, I have no access yet: request it and stop"). For a gated product, point at the access request in [support.md](support.md).
 
-**Always.** One rule per line, unwrapped, in the human's voice. These are Nevia's, adapted only where your product differs:
+### Step 4, the paths
+
+Each path is a goal with a check the human can verify, plus the links that carry its commands. Write the check as arithmetic: "create `orders`, add 4 rows, branch it as `orders-staging`, insert a row in the branch, then count both: expect parent 4, branch 5." The agent proves the product works by reporting real output against a stated expectation. "Read the chosen path's pages before running anything, and use their commands instead of guessing flags." For "something I'm building": "ask me what it is in one question, then pick the pages it needs from llms.txt and build the smallest version that runs on <Product>."
+
+### Always
+
+One rule per line, unwrapped, in the human's voice. These are Nevia's, adapted only where your product differs:
 
 ```
 - Run the commands yourself. Hand me only browser sign-in and approvals.
@@ -70,7 +82,9 @@ Leave out questions the environment answers. Nevia's prompt once asked which int
 
 Together they make the agent do the work, stay honest when a step fails and leave the human a result they can see.
 
-**Requesting access** (gated products only). The draft-approve-send loop from [support.md](support.md), placed last so step 3 can point at it.
+### Requesting access
+
+For gated products only. The draft-approve-send loop from [support.md](support.md), placed last so step 3 can point at it.
 
 ## Build it
 

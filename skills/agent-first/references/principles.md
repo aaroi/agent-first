@@ -6,33 +6,33 @@ Read this once before building any area. Each rule held across Nevia's site, doc
 
 Every agent-facing file is generated from the same modules the human surface renders: page copy, install lines, URLs, the product name, access steps, contact text. Nothing is typed twice. When the onboarding prompt, the skill, llms.txt and the console all say how to request access, they interpolate one constant.
 
-Why: copies drift. Nevia's first onboarding prompt was about 1,500 words that people pasted and it fell out of step with the docs within weeks. The fix was a one-line pointer to a served file and a rule that commands live only in the docs.
+Copies drift. Nevia's first onboarding prompt was about 1,500 words that people pasted and it fell out of step with the docs within weeks. The fix was a one-line pointer to a served file and a rule that commands live only in the docs.
 
-Apply it: before writing an agent file, find the module that owns each fact. If none exists, create it and make the human page read from it too.
+Before writing an agent file, find the module that owns each fact. If none exists, create it and make the human page read from it too.
 
 ## 2. The top of each file is what counts
 
 Agent fetch tools cut a body off and often hand it to a small model to summarize. Claude Code's WebFetch reads the first 100,000 characters. Put whatever an agent must act on in the first screen: what the product is, which interface to use, how to start and what needs a human.
 
-Apply it: keep llms.txt under a budget the build enforces, start its agent briefing within the first 2,000 characters and keep every markdown page under 100,000 characters.
+Keep llms.txt under a budget the build enforces, start its agent briefing within the first 2,000 characters and keep every markdown page under 100,000 characters.
 
 ## 3. Describe in pages, instruct in files an agent opens on purpose
 
 A research agent reading a vendor's docs page treats imperatives aimed at it as embedded instructions and ignores them. Nevia's docs mirrors first opened with "You are an agent, do X" and persona runs discarded the header every time. Now they open with a sentence that describes the product.
 
-Apply it: docs pages and markdown mirrors describe. Imperatives go in files an agent fetched because a person told it to: prompt.md, SKILL.md and the briefing at the top of llms.txt.
+Docs pages and markdown mirrors describe. Imperatives go in prompt.md, SKILL.md and the briefing at the top of llms.txt, files an agent fetched because a person told it to.
 
 ## 4. Say what the agent does alone and what needs the human
 
 Every file states the split. The agent installs, runs commands, reads docs and drafts messages. The human signs in, approves anything sent on their behalf and decides deletions. Agents stall or overreach when the line is unstated.
 
-Apply it: write the split as rules in the human's voice ("Run the commands yourself. Hand me only browser sign-in and approvals.") and repeat the same words wherever the rules appear.
+Write the split as rules in the human's voice ("Run the commands yourself. Hand me only browser sign-in and approvals.") and repeat the same words wherever the rules appear.
 
 ## 5. Detect the caller and answer it in its own terms
 
 An agent has no terminal, no browser it controls and often a stdin that never closes. A CLI that says "Run `login`" to an agent hands it a step it can't take. Nevia's CLI checks whether a terminal is attached and gives an agent the environment variables to set instead. Its exec command skips a silent socket stdin because telling agents about the `-n` flag didn't work.
 
-Apply it: branch on the caller's real situation (terminal, `--json`, socket stdin), never on what you hope it read in the docs.
+Branch on the caller's real situation (terminal, `--json`, socket stdin), never on what you hope it read in the docs.
 
 ## 6. Machine output and human output come from one table
 

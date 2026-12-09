@@ -158,7 +158,7 @@ Stateless Streamable HTTP on MCP protocol version 2025-06-18:
 
 The card at `/.well-known/agent-card.json` carries `name`, a `description` that says read-only, no sign-in and where to act instead, `supportedInterfaces` with the agent URL and `protocolBinding: "JSONRPC"` and `protocolVersion: "1.0"`, `provider`, `version`, `documentationUrl`, `iconUrl`, `capabilities: { streaming: false, pushNotifications: false }`, `defaultInputModes` and `defaultOutputModes` of `["text/plain"]` and one `skills` entry with tags and example questions.
 
-The agent is a JSON-RPC binding of A2A 1.0, one message per POST answered as a Message, never a Task, because every answer is immediate. Accept both the 0.3 `message/send` reply shape and the 1.0 `SendMessage` shape, so older clients work. Cap question text at 1,024 chars. `ListTasks` answers with an empty list and task-ish methods get -32001. No model and no state: it answers with the same docs search as the MCP server, five results, plus next steps pointing at SKILL.md and auth.md.
+The agent is a JSON-RPC binding of A2A 1.0, one message per POST answered as a Message, never a Task, because every answer is immediate. Accept both the 0.3 `message/send` reply shape and the 1.0 `SendMessage` shape, so older clients work. Cap question text at 1,024 chars. `ListTasks` answers with an empty list and task-ish methods get -32001. It has no model and no state and answers with the same docs search as the MCP server, five results, plus next steps pointing at SKILL.md and auth.md.
 
 ## Tests that fail the build
 
