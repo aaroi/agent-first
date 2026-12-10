@@ -4,7 +4,7 @@ An agent skill that makes your product one AI agents love to use, from the websi
 
 Paste this into your coding agent:
 
-> Install the skill with `npx skills add aaroi/agent-first` and use it to make AI agents love our website, docs, onboarding and interfaces.
+> Install the skill with `npx skills add aaroi/agent-first` and use it to make AI agents love our product.
 
 Or install it yourself:
 
