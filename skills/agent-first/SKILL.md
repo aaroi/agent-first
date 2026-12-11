@@ -1,11 +1,11 @@
 ---
 name: agent-first
-description: Makes a software product work for AI agents as its users across website, docs, onboarding, interfaces and support. Covers markdown versions of every page with Accept text/markdown negotiation, llms.txt and llms-full.txt, agent-readable files (robots.txt Content-Signal, SKILL.md with npx skills add, MCP server card, API catalog, openapi.yaml, sitemap, open docs MCP server, auth.md, A2A agent card), a scoring loop with afdocs, Mintlify Agent Score and isitagentready, an onboarding prompt.md, a CLI agents can run alone (--json, exit codes, remedies), an MCP server that mirrors the API, console hand-off prompts and agent-drafted access requests and problem reports. Use when someone wants their product, site, docs, CLI, API or MCP server to be agent-ready, agent-friendly or agent-first, asks about llms.txt or markdown for agents, wants a better agent readiness score, or says "make our product work for agents".
+description: Use when someone wants their product, site, docs, CLI, API or MCP server to be agent-ready, agent-friendly or agent-first, asks about llms.txt or markdown for agents, wants a better agent readiness score, or says "make our product work for agents". Audits what exists, asks one round of questions, then builds and scores the website, docs, onboarding, interfaces and support for AI agents as users. Not for SEO or general copywriting.
 license: Apache-2.0
 metadata:
   author: Aaro Isosaari, Nevia by Aiven
   homepage: https://nevia.cloud
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Agent-first
@@ -27,9 +27,9 @@ Work in four phases and write no code before phase 3. Copy this checklist into y
 
 ### 1. Audit, read-only
 
-Find out what exists before asking anything. Don't read .env files, credentials or shell history. Work on what the user named and no more: "our site" means the website areas, "our CLI" means the CLI. List gaps you notice elsewhere in the report instead of fixing them.
+Find out what exists before asking anything. If the working directory isn't the product's repo and you can't find its live URL, ask for both in one question first. Don't read .env files, credentials or shell history. Work on what the user named and no more: "our site" means the website areas, "our CLI" means the CLI. List gaps you notice elsewhere in the report instead of fixing them.
 
-Most products already have part of this: an llms.txt, a `--json` flag, an MCP server, a docs platform that serves markdown. Treat what exists as the starting point and grade each area against the "Done when" column in phase 3: done, partial or missing. Grade from what you ran, never from what the code or docs say. A guard is done only once you have seen it fire: grow llms.txt past its budget in a scratch copy and confirm the build fails, request a page with Claude Code's Accept header and confirm markdown comes back, run the tests the reference lists. Revert the scratch change afterwards.
+Most products already have part of this: an llms.txt, a `--json` flag, an MCP server, a docs platform that serves markdown. Treat what exists as the starting point and grade each area against the "Done when" column in phase 3: done, partial or missing. Grade from what you ran, never from what the code or docs say. A guard is done only once you have seen it fire: grow llms.txt past its budget in a temporary copy, never the working tree, and confirm the build fails, request a page with Claude Code's Accept header and confirm markdown comes back, run the tests the reference lists.
 
 - Map the product: site framework, where page copy lives, the docs source and the host production deploys to with the way it runs request code (for example Cloudflare Pages Functions in `functions/`, Vercel or Next.js middleware, Netlify edge functions, a Worker or your own server). Then check whether there is a CLI, an API spec, an MCP server, a web console and a contact channel.
 - If the site is live, take a baseline with both scripts and keep the output for the report. check.mjs only reads your site. score.mjs sends the URL to the public isitagentready scanner and runs afdocs through npx, so give it public URLs only, never a preview that carries an access key:
@@ -47,10 +47,10 @@ Show a table with one row per area from the map below: its grade (done, partial 
 
 - Which areas to build now. Recommend the website areas first, since they are the cheapest to build and the scorers measure them.
 - Where previews deploy, so the score loop can run against a real URL.
-- Content signals: whether AI tools may use the content for search, answers and training. Recommend all three yes for a product that wants to be used.
+- Content signals: whether AI tools may use the content for search, answers and training. Ask about each signal separately when the site carries a blog, pricing or licensed content.
 - Where agent messages should land (Slack channel, email, ticket queue) and who approves replies.
 
-Skip any question the audit already answered. Don't ask again later about things this round settled.
+Skip any question the audit already answered. Don't ask again later about things this round settled. When no one can answer, such as in a subagent or a scheduled run, take your recommended answers, list them at the top of the report and still don't push or deploy.
 
 ### 3. Build, one area at a time
 
@@ -76,7 +76,7 @@ Before building any area, read [principles.md](references/principles.md) once. I
 
 ### 4. Verify and score
 
-Run `node scripts/check.mjs` against a preview after each area. Without a preview, run the host's own local emulator (`wrangler pages dev`, `vercel dev`, `netlify dev`) so the check exercises the request code production runs, not a stand-in server. When the website areas are in, run the loop from [scoring.md](references/scoring.md): score the preview, fix what fails, deploy again and score again until every score meets the target agreed in phase 2. Don't push, deploy to production or open a pull request without the user's yes.
+Run `node scripts/check.mjs` against a preview after each area. Without a preview, run the host's own local emulator (`wrangler pages dev`, `vercel dev`, `netlify dev`) so the check exercises the request code production runs, not a stand-in server. When the website areas are in, run the loop from [scoring.md](references/scoring.md): score the preview, fix what fails, deploy again and score again until every score meets the target agreed in phase 2. Then, if you can start a fresh agent with no context, give it only the onboarding pointer and see whether it gets started on its own. No scorer checks that. Don't push, deploy to production or open a pull request without the user's yes.
 
 ## Hand-offs to the human
 

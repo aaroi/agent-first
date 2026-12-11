@@ -26,7 +26,9 @@ Three outside scorers measure whether agents can use your product: afdocs, Mintl
 
 6. Score the preview and ship to production only when the target holds. score.mjs sends the URL to a public scanner, so score a preview only when it is publicly reachable without an access key in the URL. The loop runs against the preview URL. A production deploy needs the human's yes.
 
-7. Optionally, measure real agent traffic by user agent. Count fetches from tracked agent user agents, keep user classes apart from crawler classes and store no IPs, emails or other personal data. It tells you which surfaces agents actually read, which no scorer can.
+7. Treat a scorer that is down, times out or changed its rubric as unknown, never as a fail. Name it in the report, judge the target on the scorers that answered and rerun it later.
+
+8. Optionally, measure real agent traffic by user agent. Count fetches from tracked agent user agents, keep user classes apart from crawler classes and store no IPs, emails or other personal data. It tells you which surfaces agents actually read, which no scorer can.
 
 ## Build it: the loop
 
@@ -61,8 +63,10 @@ Copy check.mjs into the repo as `scripts/agent-check.mjs` so CI doesn't depend o
 afdocs runs locally and checks 28 items:
 
 ```
-npx -y afdocs@latest check <url> --format json --score
+npx -y afdocs@0.24.0 check <url> --format json --score
 ```
+
+score.mjs pins the afdocs version so two runs score the same site the same way. Bump it on purpose and take a new baseline.
 
 The overall score (0 to 100) and grade are only in the JSON output, under `scoring.overall` and `scoring.grade`; the text output lists checks without a number. The checks group into seven categories: content-discoverability, markdown-availability, page-size, content-structure, url-stability, observability and authentication. Score both the site root and the docs root, since afdocs samples different pages from each. score.mjs runs the JSON form and prints every failing and warning check.
 

@@ -10,7 +10,8 @@
  *   --level   the isitagentready level target (default 4)
  *
  * NOTE: this script sends your URL to two third-party services:
- *   - afdocs runs locally through npx (`npx -y afdocs@latest check <url> --score`);
+ *   - afdocs runs locally through npx, pinned to AFDOCS below so scores stay
+ *     comparable between runs (`npx -y afdocs@0.24.0 check <url> --score`);
  *   - isitagentready receives a POST to https://isitagentready.com/api/scan
  *     with {"url": "<url>"}.
  * Mintlify's Agent Score has no public API. With --mintlify-slug the script
@@ -18,6 +19,9 @@
  * https://www.mintlify.com/score/<slug>.md.
  */
 import { spawn } from "node:child_process";
+
+// Bump on purpose and rescore the baseline, since a new afdocs can move the score.
+const AFDOCS = "afdocs@0.24.0";
 
 const argv = process.argv.slice(2);
 // The URL is the first positional argument that is not the value of a flag.
@@ -41,11 +45,11 @@ const row = (scorer, result, targetText, status) => rows.push({ scorer, result, 
 
 // --- afdocs: local run through npx, capture the output, parse the score ---
 async function afdocs(url) {
-  const command = `npx -y afdocs@latest check ${url} --format json --score`;
+  const command = `npx -y ${AFDOCS} check ${url} --format json --score`;
   return new Promise((resolve) => {
     let child;
     try {
-      child = spawn("npx", ["-y", "afdocs@latest", "check", url, "--format", "json", "--score"], {
+      child = spawn("npx", ["-y", AFDOCS, "check", url, "--format", "json", "--score"], {
         stdio: ["ignore", "pipe", "pipe"],
       });
     } catch (err) {
