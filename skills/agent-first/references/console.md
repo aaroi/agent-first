@@ -9,13 +9,12 @@ The human watches your console while their agent works through the CLI or MCP. E
 - Formats
 - Tests that fail the build
 - Gotchas
-- Example: Nevia
 
 ## Rules
 
 Sync engine.
 
-1. **Let a sync engine keep the console live.** Changes made through the CLI, MCP or API appear in the console without a refresh. Nevia uses Zero by Rocicorp; ElectricSQL or any logical-replication sync works the same way. The console never polls the API for state.
+1. **Let a sync engine keep the console live.** Changes made through the CLI, MCP or API appear in the console without a refresh. Zero by Rocicorp, ElectricSQL or any logical-replication sync works the same way. The console never polls the API for state.
 
 2. **One database, one publication.** Every write path lands in the database your sync engine replicates. Replicate an explicit column list, so credentials and other internal columns never reach the client cache. Secret values never rest in the replicated database at all.
 
@@ -57,19 +56,19 @@ Copy prompt hand-offs.
 
 ## Formats
 
-The shared preamble, stated once (Nevia's, live):
+The shared preamble, stated once:
 
 ```
-Use the nevia CLI. If it is missing, install it with `curl -fsSL https://get.nevia.cloud | sh`.
-Check sign-in with `nevia whoami`; if a login is needed, run `nevia login` and ask me to complete it.
-Nevia's docs are at <docs URL>; read them if you need more about the CLI.
+Use the acme CLI. If it is missing, install it with `curl -fsSL https://get.example.com | sh`.
+Check sign-in with `acme whoami`; if a login is needed, run `acme login` and ask me to complete it.
+The docs are at <docs URL>; read them if you need more about the CLI.
 ```
 
 The access probe, with the resource name baked in:
 
 ```
 Confirm access by running:
-nevia exec stout-seal --workspace default --entrypoint '' -- ls /home
+acme get my-app --workspace default
 ```
 
 The database prompt, real text:
@@ -114,10 +113,3 @@ Sync client behavior: retries double from 1 s to 30 s; `needs-auth` resumes at o
 - **The engine does not notice `ALTER PUBLICATION`.** Hash the replicated columns and roll the cache when the hash changes, because a publication-shape change would otherwise ship silently.
 - **Replays run outside the transaction.** Ten concurrent pushes inside one transaction would hang the API; the transaction records the result and the handler runs after it.
 - **Vendored copies drift.** When the site and console live in separate repos, shared components get copied across repos and drift. Ship shared UI as a package or keep both in one repo.
-
-## Example: Nevia
-
-- The console, the human's proof surface: https://console.nevia.cloud
-- What the console shows and when to reach for it: https://nevia.cloud/docs/get-started/console.md
-- The onboarding prompt every surface points to: https://nevia.cloud/prompt.md
-- The site's agent briefing and docs index, the first thing an agent fetching the site reads: https://nevia.cloud/llms.txt

@@ -10,7 +10,6 @@ Three outside scorers measure whether agents can use your product: afdocs, Mintl
 - Mapping failing checks to fixes
 - Tests that fail the build
 - Gotchas
-- Example: Nevia
 
 ## Rules
 
@@ -22,7 +21,7 @@ Three outside scorers measure whether agents can use your product: afdocs, Mintl
 
 4. Set internal budgets tighter than the scorer thresholds, on purpose. afdocs passes llms.txt under 50,000 characters and fails above 100,000. A 15,500-character internal budget keeps the file a briefing an agent reads whole and the build fails long before the outside scorer would. The 100,000-character page budget sits at the point where WebFetch truncates a fetched page, so any markdown an agent reads fits whole.
 
-5. Keep one deterministic checker in the repo and no persona or LLM judges in CI. Nevia keeps judges out because they run shell text a model wrote and grade answers against a second copy of the product truth. Persona research runs occasionally outside CI: a fresh empty directory, facts scored against the built site and a report for a person.
+5. Keep one deterministic checker in the repo and no persona or LLM judges in CI. Judges run shell text a model wrote and grade answers against a second copy of the product truth. Persona research runs occasionally outside CI: a fresh empty directory, facts scored against the built site and a report for a person.
 
 6. Score the preview and ship to production only when the target holds. score.mjs sends the URL to a public scanner, so score a preview only when it is publicly reachable without an access key in the URL. The loop runs against the preview URL. A production deploy needs the human's yes.
 
@@ -117,10 +116,4 @@ Mintlify Agent Score has no public API. Submit the URL at https://www.mintlify.c
 - Claude Code's WebFetch sends `Accept: text/markdown, text/html, */*`. A tie-break that favours HTML means the most used coding agent never gets a page's markdown.
 - isitagentready follows redirects, so a docs host that redirects scores on its final target. Submit the URL the scanner ends on, not the one you typed.
 - Mintlify results are cached per slug. After a fix, wait for the rescan before judging the change.
-- The rubrics move. Nevia's Level 5 needed auth.md and an A2A card under the current isitagentready rubric. When a score stalls, re-read the rubric before rebuilding anything.
-
-## Example: Nevia
-
-Nevia's site measured afdocs 100, Mintlify Agent Score 100 (Grade A+) and isitagentready Level 5 Agent-Native, all measured 2026-12-08. The loop got there the same way this file describes: score the preview, fix what failed, deploy, score again. The Mintlify MCP category sat at 0 while the product MCP server answered 401 to scanners and an open read-only docs server at /mcp took it to 100 without opening the product surface.
-
-The live files the scorers read: https://nevia.cloud/llms.txt, https://nevia.cloud/auth.md, https://nevia.cloud/.well-known/agent-skills/index.json and https://nevia.cloud/.well-known/mcp/server-card.json. Run `node scripts/check.mjs https://nevia.cloud` to see the same surface checked deterministically.
+- The rubrics move. Under isitagentready's current rubric, Level 5 needs auth.md and an A2A card. When a score stalls, re-read the rubric before rebuilding anything.

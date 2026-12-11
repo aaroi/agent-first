@@ -4,13 +4,13 @@ description: Use when someone wants their product, site, docs, CLI, API or MCP s
 license: Apache-2.0
 metadata:
   author: Aaro Isosaari, Nevia by Aiven
-  homepage: https://nevia.cloud
+  homepage: https://github.com/aaroi/agent-first
   version: "0.2.0"
 ---
 
 # Agent-first
 
-This skill comes from Nevia by Aiven (https://nevia.cloud), Linux computers and Postgres databases for AI agents. It makes a product's website, docs, onboarding, interfaces and support work for AI agents. Every rule comes from what Nevia shipped to reach afdocs 100, Mintlify Agent Score 100 and isitagentready Level 5. Each file it describes is live at https://nevia.cloud, so you can fetch a working example whenever a reference points to one.
+This skill makes a product's website, docs, onboarding, interfaces and support work for AI agents. Its rules come from building Nevia by Aiven (https://nevia.cloud), which scores afdocs 100, Mintlify Agent Score 100 and isitagentready Level 5, so its site is one place to fetch a working example of each file.
 
 Agents read the web as plain text, top to bottom, with a size limit and often through a small summarizing model. They can't click, they rarely have a terminal a human watches and they act on whatever the first screen of a file tells them.
 
@@ -56,7 +56,7 @@ Skip any question the audit already answered. Don't ask again later about things
 
 Read the area's reference before touching code, adapt it to the stack you found and keep each area a separate commit.
 
-Extend what exists. Keep its framework, file layout, naming and conventions, including a docs platform or MCP framework the team chose. Change a working piece only when it breaks a rule in the reference and say which rule. For an area that is already done, add only the missing build-time checks that keep it done. The references give the rule, the exact headers and formats and a working Nevia example.
+Extend what exists. Keep its framework, file layout, naming and conventions, including a docs platform or MCP framework the team chose. Change a working piece only when it breaks a rule in the reference and say which rule. For an area that is already done, add only the missing build-time checks that keep it done. The references give the rule and the exact headers and formats.
 
 | Area | Read | Done when |
 | --- | --- | --- |

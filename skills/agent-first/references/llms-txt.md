@@ -1,6 +1,6 @@
 # llms.txt and llms-full.txt
 
-llms.txt is the index an agent loads whole into its context to decide where to go next, so it stays small and routes instead of listing every page. llms-full.txt is the corpus behind it, every page in full for tools that want one fetch. Nevia's live files are at https://nevia.cloud/llms.txt and https://nevia.cloud/llms-full.txt.
+llms.txt is the index an agent loads whole into its context to decide where to go next, so it stays small and routes instead of listing every page. llms-full.txt is the corpus behind it, every page in full for tools that want one fetch.
 
 ## Contents
 
@@ -9,7 +9,6 @@ llms.txt is the index an agent loads whole into its context to decide where to g
 - [Formats](#formats)
 - [Tests that fail the build](#tests-that-fail-the-build)
 - [Gotchas](#gotchas)
-- [Example: Nevia](#example-nevia)
 
 ## Rules
 
@@ -23,7 +22,7 @@ llms.txt is the index an agent loads whole into its context to decide where to g
 8. Budget llms.txt at 15,500 characters and fail the build past it. The throw message says where to trim: collapse a family into its index page and move guidance into a page it links to. Raising the ceiling is the last resort.
 9. The reason for 15,500 is the outside reference. The afdocs llms-txt-size check passes under 50,000 characters and fails over 100,000. The internal budget sits far below those on purpose, because an index that grows towards them has started listing pages instead of routing to them.
 10. Keep the budget constants in a module with no imports, so a checker can read them outside the app's module graph.
-11. List most sitemap pages. Coverage scanners want most sitemap pages listed. Nevia's live file covers 96 to 100 percent with families collapsed.
+11. List most sitemap pages. Coverage scanners want most sitemap pages listed. Aim for 96 to 100 percent with families collapsed.
 12. Build llms-full.txt with every page in full, exempt from the 100,000-character page budget. That budget marks where WebFetch-style tools cut a body off before a small model summarizes it and a corpus is meant to be past it.
 13. Carry real CommonMark links per page in llms-full.txt, because link walkers collect only `[text](dest)` nodes, never bare URLs. Each page gets an HTML link and a markdown link.
 14. Leave out a corpus that already has its own full file. The changelog's full corpus lives at `/changelog.md`, so llms-full.txt omits it and llms.txt links the mirror and the feed instead.
@@ -39,7 +38,7 @@ llms.txt is the index an agent loads whole into its context to decide where to g
 
 ## Formats
 
-Template of the top of an llms.txt, in Nevia's live shape:
+A template for the top of an llms.txt:
 
 ```markdown
 # <Product name>
@@ -116,16 +115,7 @@ Numbers and their reasons: 15,500 characters for llms.txt, an index budget far b
 
 ## Gotchas
 
-- The budget fired twice in Nevia's history: a docs sync from another repo pushed the index past the ceiling and broke main twice. The fix belonged upstream in the content, not in the ceiling and the throw message has to say where to trim because the reflex is to raise the number.
+- The budget fired twice from docs syncs in other repos that pushed the index past the ceiling and broke main. The fix belonged upstream in the content, not in the ceiling, and the throw message has to say where to trim because the reflex is to raise the number.
 - The first-pass llms.txt opened with the marketing summary and the briefing's pitch, listed the same files twice and put legal pages above the docs. One pitch, one route per file.
 - An operation-URL template written as a markdown link gets collected by link checkers as a URL that does not resolve. Write templates in code spans.
 - Two consumers rendering their own copy of the corpus drift. One pure assembler feeds both.
-
-## Example: Nevia
-
-All verified with curl on 2026-12-08.
-
-- https://nevia.cloud/llms.txt answers 200 at 15,459 characters, 41 under the 15,500 budget. It opens with the H1, the summary blockquote, the directive line, then `## For agents`.
-- https://nevia.cloud/llms-full.txt answers 200 at 803,135 bytes with 225 page sections, each carrying the HTML and Markdown link pair. It is exempt from the page budget.
-- https://nevia.cloud/why.md answers 200 and lists what the product does not do without naming a competitor.
-- The afdocs llms-txt-size check measures the live llms.txt under 50,000 characters and coverage reads 96 to 100 percent of sitemap pages.

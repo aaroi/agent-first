@@ -9,7 +9,6 @@ An agent reads your OpenAPI spec and your MCP tool list before it acts. Both sur
 - Formats
 - Tests that fail the build
 - Gotchas
-- Example: Nevia
 
 ## Rules
 
@@ -25,7 +24,7 @@ API.
 
 5. **`Idempotency-Key` required on non-idempotent writes.** A missing key is 400 `validation_failed`. The server reserves the key before any side effect. Same key and same input replays the recorded status and body, including recorded failures. Changed input under the same key is 409 `idempotency_conflict`.
 
-6. **A duplicate still in flight is pending, never done.** Poll the original briefly (every 250 ms up to 10 s), then answer 409 with `details.reason: "request_pending"` and `Retry-After: 1`. With no recorded result, say `outcome_unknown`. Exclude secret values from the request hash so rotating a secret still replays and publish the replay window in the spec (Nevia: `x-idempotency: replay_window_seconds: 120`).
+6. **A duplicate still in flight is pending, never done.** Poll the original briefly (every 250 ms up to 10 s), then answer 409 with `details.reason: "request_pending"` and `Retry-After: 1`. With no recorded result, say `outcome_unknown`. Exclude secret values from the request hash so rotating a secret still replays, and publish the replay window in the spec (`x-idempotency: replay_window_seconds: 120`).
 
 7. **Long work is an operation.** Async requests answer 202 with `operations[]` in the envelope and clients poll `GET /v1/operations/{id}`. A conflicting action refuses with 423 naming the operation to poll: "Operation {op} ({type}) is still running on {kind} {id}. Poll GET /v1/operations/{op} until it finishes, then retry."
 
@@ -51,7 +50,7 @@ type ToolHints =
 
 14. **Budget `tools/list`.** It is prompt text a client loads before the agent does anything. Measure the rendered list exactly as sent and fail the build over budget. A genuinely larger surface earns a bigger list only when the documented figure and the test move in the same change. Keep the output schemas and trim the prose; point long semantics at docs that already own them.
 
-15. **`wait` with bounded polling.** A tool whose route answers with an operation takes `wait` (default true) and polls immediately, then 1 s, 2 s, then every 3 s, bounded by a call budget under the client timeout (Nevia: 45 s under the SDK's 60 s). Outcomes are exhaustive: `completed` re-reads the resource by id, `failed` shapes an isError result from the operation's error and `accepted` names the operation id in `next_steps` and says not to call the tool again. An unanswered mutation returns its timeout error; unknown is never guessed and only a successful response carrying an operation can be `accepted`.
+15. **`wait` with bounded polling.** A tool whose route answers with an operation takes `wait` (default true) and polls immediately, then 1 s, 2 s, then every 3 s, bounded by a call budget under the client timeout (about 45 s under a 60 s SDK timeout). Outcomes are exhaustive: `completed` re-reads the resource by id, `failed` shapes an isError result from the operation's error and `accepted` names the operation id in `next_steps` and says not to call the tool again. An unanswered mutation returns its timeout error; unknown is never guessed and only a successful response carrying an operation can be `accepted`.
 
 16. **Idempotency keys are internal.** Generated server-side, one per action, retries reuse the key and no tool takes a user-supplied key, because a user-supplied key is a key the agent can reuse to replay or collide. A create tool called again starts a new intent with a fresh key; follow the returned operation instead.
 
@@ -132,13 +131,6 @@ https://api.example.com/mcp?workspace=<id>     # confines the session to one wor
 ## Gotchas
 
 - **The metadata must name the lane, not the origin.** The protected-resource document's `resource` must name what the client connects to. Serving it at the API root would swallow `/v1` and `/.well-known`, so the MCP lane needs its own path and a root path is refused at boot.
-- **Measure before deleting schema.** Nevia dropped `outputSchema` from `tools/list` to save about 83k characters and restored it days later: Claude Code defers MCP tools, so its first turn was the same size either way and no client that loads every tool up front was measured. Trim prose, keep the machine-readable contract and measure the saving in the actual client.
-- **Wait where the work happens.** Nevia first absorbed 423s inside the MCP layer, then removed it when the API itself started waiting on lifecycle operations and replaying recorded responses. Waiting belongs in the API; the tool surface should surface the operation, not hide it.
+- **Measure before deleting schema.** Dropping `outputSchema` from `tools/list` saves about 83k characters on one measured server, but it changed nothing in Claude Code, which defers MCP tools, so the first turn was the same size either way. Trim prose, keep the machine-readable contract and measure the saving in the actual client.
+- **Wait where the work happens.** Let the API wait on lifecycle operations and replay recorded responses, instead of absorbing 423s in the MCP layer. The tool then shows the operation to the agent.
 - **The API wait can outlive the call.** The API may wait up to 120 s for the engine, longer than a client holds a call and an in-process request is not interrupted by an aborted signal. Race the API wait against the call budget so a slow operation answers `accepted` instead of dying mid-call.
-
-## Example: Nevia
-
-- The served spec: https://nevia.cloud/openapi.yaml (error envelope documented, `x-idempotency: replay_window_seconds: 120`, the contact intake public with `security: []`).
-- The generated error-code page every `documentation_url` links to: https://nevia.cloud/docs/reference/errors.md ("Every API error has a stable `code` ... treat an unknown code as unexpected and don't retry it blindly").
-- The MCP reference, with setup per client: https://nevia.cloud/docs/reference/mcp.md
-- The MCP server itself: https://api.nevia.cloud/mcp

@@ -1,6 +1,6 @@
 # Markdown mirrors for every page
 
-Agents read pages as plain text, top to bottom. A markdown twin at the same URL plus `.md` gives them the page without the markup and `Accept: text/markdown` negotiation serves it to any agent that asks. These are the rules Nevia's site follows, verified live at https://nevia.cloud.
+Agents read pages as plain text, top to bottom. A markdown twin at the same URL plus `.md` gives them the page without the markup and `Accept: text/markdown` negotiation serves it to any agent that asks.
 
 ## Contents
 
@@ -9,7 +9,6 @@ Agents read pages as plain text, top to bottom. A markdown twin at the same URL 
 - [Formats](#formats)
 - [Tests that fail the build](#tests-that-fail-the-build)
 - [Gotchas](#gotchas)
-- [Example: Nevia](#example-nevia)
 
 ## Rules
 
@@ -65,12 +64,12 @@ Pin it with a table test:
 | `text/markdown;q=0` | no |
 | `text/markdown;q=0.5, text/*;q=0.8` | no, `text/*` wins |
 
-The markdown 404 body, live at https://nevia.cloud/docs/no-such-page.md with status 404, `Content-Type: text/markdown; charset=utf-8` and `Cache-Control: no-store`:
+The markdown 404 body, at https://example.com/docs/no-such-page.md with status 404, `Content-Type: text/markdown; charset=utf-8` and `Cache-Control: no-store`:
 
 ```text
 This page does not exist.
 
-Start from the index at https://nevia.cloud/llms.txt, or the docs index at https://nevia.cloud/docs.md.
+Start from the index at https://example.com/llms.txt, or the docs index at https://example.com/docs.md.
 ```
 
 The `Link` header on every HTML response, live on /pricing:
@@ -82,8 +81,8 @@ link: </pricing.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="de
 The head links on /pricing:
 
 ```html
-<link rel="alternate" type="text/markdown" href="https://nevia.cloud/pricing.md"/>
-<link rel="describedby" href="https://nevia.cloud/llms.txt"/>
+<link rel="alternate" type="text/markdown" href="https://example.com/pricing.md"/>
+<link rel="describedby" href="https://example.com/llms.txt"/>
 ```
 
 The negotiated response on /pricing with Claude Code's header:
@@ -106,16 +105,7 @@ cache-control: public, max-age=300
 
 ## Gotchas
 
-- Claude Code's WebFetch sends `Accept: text/markdown, text/html, */*`. A tie-break that favors HTML means the most used coding agent never gets markdown. Nevia shipped with exactly that bug and its production check passed because it only tried a bare `text/markdown` header. Negotiate with both headers.
+- Claude Code's WebFetch sends `Accept: text/markdown, text/html, */*`. A tie-break that favors HTML means the most used coding agent never gets markdown. A production check that only tried a bare `text/markdown` header passes even with that bug. Negotiate with both headers.
 - An agent that guessed a mirror path wrong got the HTML error page with nothing to go on. Answer in markdown and `no-store`, so a later fix reaches the agent instead of hiding behind a cached 404.
 - A copied onboarding prompt once pointed at a keyed URL without the key and an agent fetching it got a 401. The public site keeps the agent root as the bare site URL and the checker fails any exported HTML containing `key=`.
 - Asset servers normalize paths after middleware decides. Without the canonical-path 400, a request can be judged as one file and served as another.
-
-## Example: Nevia
-
-All verified with curl on 2026-12-08.
-
-- Mirrors answer 200 with `Content-Type: text/markdown; charset=utf-8` at https://nevia.cloud/index.md, https://nevia.cloud/pricing.md, https://nevia.cloud/docs.md, https://nevia.cloud/why.md, https://nevia.cloud/auth.md and https://nevia.cloud/SKILL.md.
-- Negotiation: `curl -H 'Accept: text/markdown, text/html, */*' https://nevia.cloud/pricing -I` answers `content-type: text/markdown; charset=utf-8`, `vary: Accept` and `cache-control: public, max-age=300`.
-- Advertising: /pricing's head carries the alternate and describedby links and every HTML response carries the three-link `Link` header.
-- Missed mirror: https://nevia.cloud/docs/no-such-page.md answers 404 in markdown with `cache-control: no-store`, pointing at llms.txt and the docs index.

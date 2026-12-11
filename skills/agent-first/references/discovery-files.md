@@ -1,6 +1,6 @@
 # Discovery files agents look for
 
-Agents, their tools, registries and scanners check a few known paths: robots signals, skill indexes, MCP server cards, API catalogs, sitemaps and auth docs. Ship the ones a published spec or a real client reads and generate every file from the same constants as the rest of the site. Nevia's live set is at https://nevia.cloud.
+Agents, their tools, registries and scanners check a few known paths: robots signals, skill indexes, MCP server cards, API catalogs, sitemaps and auth docs. Ship the ones a published spec or a real client reads and generate every file from the same constants as the rest of the site.
 
 ## Contents
 
@@ -17,11 +17,10 @@ Agents, their tools, registries and scanners check a few known paths: robots sig
   - [A2A agent card and agent](#a2a-agent-card-and-agent)
 - [Tests that fail the build](#tests-that-fail-the-build)
 - [Gotchas](#gotchas)
-- [Example: Nevia](#example-nevia)
 
 ## Rules
 
-1. Ship a discovery file only when a published spec or a real client reads it. Draft proposals wait. Nevia dropped a draft AI-catalog file because nothing stable read it, kept the skills index because the skills CLI reads it and kept the API catalog because RFC 9727 names it.
+1. Ship a discovery file only when a published spec or a real client reads it. Draft proposals wait. A draft AI-catalog file was dropped once because nothing stable read it, while the skills index survived because the skills CLI reads it and the API catalog because RFC 9727 names it.
 2. Generate every file from the same constants as the rest of the site: URLs, names and versions in one module every generator imports, so a domain move follows without an edit in each file.
 3. Write dot-folder files with a post-build step when the framework can't route them. Many routers reject a leading-period segment, so build to a normal path and copy into `/.well-known/` after the build.
 4. robots.txt allows everything, states the site's AI preferences as a Content-Signal line inside the `User-Agent: *` group and points at the sitemap.
@@ -53,7 +52,7 @@ User-Agent: *
 Allow: /
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 
-Sitemap: https://nevia.cloud/sitemap.xml
+Sitemap: https://example.com/sitemap.xml
 ```
 
 The Content-Signal line goes inside the `User-Agent: *` group, which the Content Signals spec requires and the checker checks. The regex:
@@ -72,10 +71,10 @@ The index at `/.well-known/agent-skills/index.json` follows the agentskills.io d
 {
   "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
   "skills": [{
-    "name": "nevia",
+    "name": "acme",
     "type": "skill-md",
     "description": "<1 to 1024 chars, from the file's YAML frontmatter>",
-    "url": "/.well-known/agent-skills/nevia/SKILL.md",
+    "url": "/.well-known/agent-skills/acme/SKILL.md",
     "digest": "sha256:<hex of the copied file's bytes>"
   }]
 }
@@ -92,15 +91,15 @@ At `/.well-known/mcp/server-card.json`, SEP-2127 shape:
 ```json
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
-  "name": "cloud.nevia/nevia",
+  "name": "com.example/acme",
   "version": "<openapi info.version>",
   "description": "<at most 100 chars>",
-  "remotes": [{ "type": "streamable-http", "url": "https://api.nevia.cloud/mcp" }],
+  "remotes": [{ "type": "streamable-http", "url": "https://api.example.com/mcp" }],
   "_meta": {
-    "cloud.nevia/authorization": {
+    "com.example/authorization": {
       "type": "oauth2",
-      "protectedResourceMetadata": "https://api.nevia.cloud/.well-known/oauth-protected-resource/mcp",
-      "authorizationServer": "https://api.nevia.cloud"
+      "protectedResourceMetadata": "https://api.example.com/.well-known/oauth-protected-resource/mcp",
+      "authorizationServer": "https://api.example.com"
     }
   }
 }
@@ -113,9 +112,9 @@ The `$schema` URL is the form SEP-2127 mandates. The server card extension is st
 ```json
 {
   "linkset": [{
-    "anchor": "https://api.nevia.cloud",
-    "service-desc": [{ "href": "https://nevia.cloud/openapi.yaml", "type": "application/yaml" }],
-    "service-doc": [{ "href": "https://nevia.cloud/docs/reference/api", "type": "text/html" }]
+    "anchor": "https://api.example.com",
+    "service-desc": [{ "href": "https://example.com/openapi.yaml", "type": "application/yaml" }],
+    "service-doc": [{ "href": "https://example.com/docs/reference/api", "type": "text/html" }]
   }]
 }
 ```
@@ -124,7 +123,7 @@ The anchor is the API endpoint, `service-desc` is the OpenAPI spec and `service-
 
 ```text
 Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"
-Link: <https://nevia.cloud/.well-known/api-catalog>; rel="api-catalog"
+Link: <https://example.com/.well-known/api-catalog>; rel="api-catalog"
 ```
 
 The Link header goes on GET and HEAD and HTML pages carry `rel="api-catalog"` in their Link header too. Every URL comes from the shared constants.
@@ -171,19 +170,6 @@ The agent is a JSON-RPC binding of A2A 1.0, one message per POST answered as a M
 
 ## Gotchas
 
-- Mintlify's Agent Score POSTs initialize and tools/list to `<site>/mcp` and `<site>/docs/mcp` unauthenticated and counts only a 200 MCP answer. Nevia's product server answered 401 and the site scored 0 in the MCP category. A separate read-only docs server fixes the category without opening the product surface. Any "is there an MCP server?" check that counts only unauthenticated answers needs a public read-only endpoint or a scored zero.
+- Mintlify's Agent Score POSTs initialize and tools/list to `<site>/mcp` and `<site>/docs/mcp` unauthenticated and counts only a 200 MCP answer. A product server that answers 401 scores 0 in the MCP category. A separate read-only docs server fixes the category without opening the product surface. Any "is there an MCP server?" check that counts only unauthenticated answers needs a public read-only endpoint or a scored zero.
 - The skills CLI refuses a SKILL.md whose bytes don't match the index digest, so the digest must come from the exact served bytes and both files must be served byte-exact.
 - A gated pre-launch site gated its sitemap too. When the site goes public, the sitemap goes public with it.
-
-## Example: Nevia
-
-All verified with curl on 2026-12-08.
-
-- https://nevia.cloud/robots.txt carries the Content-Signal line inside the `User-Agent: *` group and points at the sitemap.
-- https://nevia.cloud/.well-known/agent-skills/index.json answers 200 with the schema 0.2.0 shape and a sha256 digest and https://nevia.cloud/.well-known/agent-skills/nevia/SKILL.md answers 200 in markdown.
-- https://nevia.cloud/.well-known/mcp/server-card.json answers 200 with the SEP-2127 shape and the namespaced `_meta` OAuth facts.
-- https://nevia.cloud/.well-known/api-catalog answers 200 as `application/linkset+json` with the RFC 9727 profile and HTML pages carry `rel="api-catalog"` in their Link header.
-- https://nevia.cloud/openapi.yaml and https://nevia.cloud/sitemap.xml answer 200. The sitemap carries real lastmod dates only where a date exists.
-- https://nevia.cloud/auth.md answers 200 in markdown.
-- https://nevia.cloud/mcp, https://nevia.cloud/docs/mcp and https://nevia.cloud/a2a answer `405` with `Allow: POST` on GET, so the POST-only handlers are reachable and a scanner's probe gets its answer.
-- https://nevia.cloud/.well-known/agent-card.json answers 200 and names the read-only agent at https://nevia.cloud/a2a.

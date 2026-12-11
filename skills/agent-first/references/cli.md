@@ -9,7 +9,6 @@ An agent's shell is a different caller from a human's terminal. It has no TTY, i
 - Formats
 - Tests that fail the build
 - Gotchas
-- Example: Nevia
 
 ## Rules
 
@@ -27,9 +26,9 @@ An agent's shell is a different caller from a human's terminal. It has no TTY, i
 
 7. **The error document has a fixed shape.** `code`, `message`, `details`, `exit_code`, plus `status` when an HTTP status exists, `remedy` when there is an actionable way out and `report` when the failure is the team's to look at. Each field appears only when it has something true to say.
 
-8. **`remedy` is the machine twin of the human hint.** It comes from the same table the human hint uses, keyed on the caller. A terminal gets the sign-in command; a caller with no terminal gets the env vars ("Set `NEVIA_TOKEN` to a bearer token, or `NEVIA_KEY_FILE` to a private key file"). No remedy beats a wrong one, so the field is absent when there is no way out.
+8. **`remedy` is the machine twin of the human hint.** It comes from the same table the human hint uses, keyed on the caller. A terminal gets the sign-in command; a caller with no terminal gets the env vars ("Set `ACME_TOKEN` to a bearer token, or `ACME_KEY_FILE` to a private key file"). No remedy beats a wrong one, so the field is absent when there is no way out.
 
-9. **`report` appears only when the failure is the team's.** It carries a ready `nevia contact --topic issue "..."` command with the topic set and the message left for the agent. It appears for failures the caller cannot fix on its side (the server does not support the command, or any error carrying a request id) and never for a remote command's own failure.
+9. **`report` appears only when the failure is the team's.** It carries a ready `acme contact --topic issue "..."` command with the topic set and the message left for the agent. It appears for failures the caller cannot fix on its side (the server does not support the command, or any error carrying a request id) and never for a remote command's own failure.
 
 10. **Partial results keep the work.** When a command did its work and a later request failed, the error document adds `partial: true`, `recovery` (the command that finishes it) and `result` (what it produced). The exit status stays the source's. Without it the agent's obvious move is to re-run the create and make a second resource.
 
@@ -39,15 +38,15 @@ An agent's shell is a different caller from a human's terminal. It has no TTY, i
 
 13. **Refuse before any request.** A command that needs a terminal or a browser refuses up front with exit 7 and the exact remedy naming the automation path (for an interactive shell: the exact flag to use instead). Nothing leaves the process.
 
-14. **Skip a silent socket on stdin.** Agent shells, Claude Code's Bash tool among them, hand commands a socket stdin that never writes and never closes. Skip a socket stdin that sends nothing for 500 ms and cap buffered piped stdin (Nevia: 1 MiB, usage error above that). Real piped input is still read.
+14. **Skip a silent socket on stdin.** Agent shells, Claude Code's Bash tool among them, hand commands a socket stdin that never writes and never closes. Skip a socket stdin that sends nothing for 500 ms and cap buffered piped stdin (1 MiB, usage error above that). Real piped input is still read.
 
-15. **Env vars are product-prefixed with one job each.** `NEVIA_TOKEN`, `NEVIA_KEY_FILE`, `NEVIA_WORKSPACE` and so on. Resolution order: flag beats env, env beats project file, project file beats user config. An invalid credential is a refusal, never a silent fallback to the next source.
+15. **Env vars are product-prefixed with one job each.** `ACME_TOKEN`, `ACME_KEY_FILE`, `ACME_WORKSPACE` and so on. Resolution order: flag beats env, env beats project file, project file beats user config. An invalid credential is a refusal, never a silent fallback to the next source.
 
 16. **Ship a config command with provenance.** It shows where every resolved value came from, reports credentials as present or absent by kind and never by value and exits 0 with no credential. An agent's first run needs to see the resolution chain, not guess it.
 
 17. **Generate help and docs from the parser's spec.** One grammar definition is both the parser and the machine-readable spec. Generated reference pages are committed and CI fails when they drift. `--json --version` prints `{"version": "..."}`.
 
-18. **Retries live in code with a fixed budget.** 10 s per attempt, one shared 50-second budget across credential refresh and request retries, delays 250 ms, 500 ms, 1 s. The budget stays inside the API's idempotency replay window (Nevia: 120 s), so a timed-out call that replays is a replay, not a duplicate.
+18. **Retries live in code with a fixed budget.** 10 s per attempt, one shared 50-second budget across credential refresh and request retries, delays 250 ms, 500 ms, 1 s. The budget stays inside the API's idempotency replay window, so a timed-out call that replays is a replay, not a duplicate.
 
 19. **Never blindly replay an unanswered mutation.** Read the resource or follow the operation to learn what happened. A command that relays a remote command is never relaunched after possible dispatch.
 
@@ -94,13 +93,13 @@ error.report      only when the failure is the team's to look at
 A captured failure with no credential, exit 8:
 
 ```json
-{"error":{"code":"state","details":{},"exit_code":8,"message":"Not logged in to https://api.nevia.cloud","remedy":"Set NEVIA_TOKEN to a bearer token, or NEVIA_KEY_FILE to a private key file"}}
+{"error":{"code":"state","details":{},"exit_code":8,"message":"Not logged in to https://api.example.com","remedy":"Set ACME_TOKEN to a bearer token, or ACME_KEY_FILE to a private key file"}}
 ```
 
 A failure the caller cannot fix carries the ready report command:
 
 ```json
-{"error":{"code":"forbidden","message":"...","details":{"permission":"list"},"exit_code":4,"status":403,"remedy":"Ask a workspace admin to grant the required access.","report":"nevia contact --topic issue \"<what you ran, what happened and what you expected>\""}}
+{"error":{"code":"forbidden","message":"...","details":{"permission":"list"},"exit_code":4,"status":403,"remedy":"Ask a workspace admin to grant the required access.","report":"acme contact --topic issue \"<what you ran, what happened and what you expected>\""}}
 ```
 
 The setup result, printed through the partial-result contract so the skill step is always reported done before the handoff:
@@ -121,22 +120,7 @@ The setup result, printed through the partial-result contract so the skill step 
 
 ## Gotchas
 
-- **The 123-second hang.** Nevia's exec read a silent socket stdin to EOF and hung until the calling tool timed out, 123 s in a demo run. An earlier fix added only a 3-second hint naming `-n` and agents kept missing it. Telling the agent about the flag is not a fix; detect the fd shape in the tool.
-- **The canned sign-in guidance.** Agents once got "run `nevia login`", a command that needs a terminal they do not have, as the canned no-credential guidance, with no structured next action at all. The remedy must key on the caller, not on a message.
+- **The 123-second hang.** An exec command that reads a silent socket stdin to EOF hangs until the calling tool times out, 123 s in one measured run. Telling the agent about the `-n` flag is not a fix; detect the fd shape in the tool.
+- **The canned sign-in guidance.** Canned no-credential guidance that says "run `acme login`" hands an agent a command that needs a terminal it doesn't have, and no structured next action with it. The remedy must key on the caller, not on a message.
 - **The skill download redirect.** Setup originally fetched the skill through a client that followed any redirect, so an index redirected to plain http could swap the skill and its digest together. The download client follows https-only redirects and the fetch happens after agent detection so a failed download cannot stand between the human and sign-in.
-- **Usage errors keep the help page out.** A bare invocation under `--json` ends stderr with the error document (code `usage`, exit 7) and `remedy` points at `nevia --help`; the help page itself stays out of the document.
-
-## Example: Nevia
-
-- CLI reference, generated from the spec and listing every exit class: https://nevia.cloud/docs/reference/cli.md
-- Error reference, one entry per API code: https://nevia.cloud/docs/reference/errors.md
-- Skills index the setup command fetches from: https://nevia.cloud/.well-known/agent-skills/index.json
-- `nevia --json --version` prints `{"version": "0.1.25"}`.
-
-Three commands take an agent from nothing to a checkpointed test run:
-
-```
-nevia new api-test
-nevia exec api-test --entrypoint '' -- npm test
-nevia snapshot new api-test
-```
+- **Usage errors keep the help page out.** A bare invocation under `--json` ends stderr with the error document (code `usage`, exit 7) and `remedy` points at `acme --help`; the help page itself stays out of the document.

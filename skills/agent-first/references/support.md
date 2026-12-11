@@ -12,7 +12,6 @@ When a person needs access, hits a gated feature or gets stuck, their agent is a
 - Answering with an agent
 - Tests that fail the build
 - Gotchas
-- Example: Nevia
 
 ## Rules
 
@@ -52,7 +51,7 @@ Design the schema for agents that improvise:
 
 - Keep unknown top-level fields and fold them into `context` instead of refusing.
 - Accept `email` as an alias for `reply_to` and check addresses loosely (one `@`, no spaces) so international addresses pass.
-- Truncate an oversized `context` at delivery rather than bouncing the message. Nevia caps `message` at 4,000 characters, `name` at 120 and serialized `context` at 2,000.
+- Truncate an oversized `context` at delivery rather than bouncing the message. Suggested caps: `message` at 4,000 characters, `name` at 120 and serialized `context` at 2,000.
 - `topic` is a closed list. `source` is free text shown to the team, while analytics count only a fixed set (site, console, agent, cli, mcp, other).
 - Add a honeypot field that a bot fills and an agent leaves alone. Answer it as delivered and spend no quota.
 - When posting into chat, put URLs in code spans and fence the context with backticks escaped, so a value can't break out and get auto-linked.
@@ -117,9 +116,3 @@ A person approves every reply and action before it goes out. Keep it that way wh
 - An agent had to know the contact command existed before it could use it. The `report` field teaches it at the moment it needs it.
 - A context cap measured on compact JSON still got cut, because the intake pretty-prints before its own cut. Cap a field by the form its consumer delivers.
 - Per-IP rate limits behind a load balancer that rewrites source addresses act as one global limit. Pass the real client address through or size the limit for that.
-
-## Example: Nevia
-
-- Endpoint: `POST https://api.nevia.cloud/v1/contact`, documented in https://nevia.cloud/openapi.yaml.
-- The access-request section of https://nevia.cloud/prompt.md.
-- Messages land in the team's Slack inbox, where Nea, Nevia's support agent, drafts replies and welcome emails, adds people to the access list and drafts daily check-ins for a person to approve.

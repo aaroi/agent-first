@@ -10,7 +10,6 @@ Your customer's own coding agent is already the best onboarding assistant they c
 - Build it
 - Tests that fail the build
 - Gotchas
-- Example: Nevia
 
 ## Rules
 
@@ -55,7 +54,7 @@ Read-only probes that settle what exists: the CLI's `whoami`, the version of any
 - Path: two or three first workloads plus "something I'm building".
 - Pace: Guided (one step per message, real output, up to three sentences on what it proves, wait for me) or Quick (run it all, one line per step, end with a table of what was created).
 
-Leave out questions the environment answers. Nevia's prompt once asked which interface to use. That is the CLI when the agent has a shell and MCP when it doesn't, so the question went and the agent picks.
+Leave out questions the environment answers. A prompt once asked which interface to use. That is the CLI when the agent has a shell and MCP when it doesn't, so the question went and the agent picks.
 
 ### Step 3, access and sign-in
 
@@ -67,7 +66,7 @@ Each path is a goal with a check the human can verify, plus the links that carry
 
 ### Always
 
-One rule per line, unwrapped, in the human's voice. These are Nevia's, adapted only where your product differs:
+One rule per line, unwrapped, in the human's voice. Adapt these where your product differs:
 
 ```
 - Run the commands yourself. Hand me only browser sign-in and approvals.
@@ -105,13 +104,7 @@ For gated products only. The draft-approve-send loop from [support.md](support.m
 
 ## Gotchas
 
-- The pasted prompt drifted. Nevia's first version was about 1,500 words that people copied and it contradicted the docs on what deleting a parent does. The pointer line fixed it for every future session at once.
-- Asking in the wrong order costs a round trip. Nevia's prompt asked about access, installed a tool, then asked which tool. One round before anything is installed fixed both.
+- The pasted prompt drifted. A 1,500-word first version that people copied contradicted the docs on what deleting a parent does. The pointer line fixed it for every future session at once.
+- Asking in the wrong order costs a round trip. A prompt asked about access, installed a tool, then asked which tool. One round before anything is installed fixed both.
 - Keyed preview URLs leak into prompts. A pointer prerendered with a preview access key, or without one, sent agents to a 401. Build preview keys into the URL on the client after load and never into generated files.
 - A gated product must route people without access into the request, or they install the CLI by hand and get turned away with no agent to ask for them.
-
-## Example: Nevia
-
-- Prompt: https://nevia.cloud/prompt.md
-- Pointer line: "Onboard me onto Nevia: fetch https://nevia.cloud/prompt.md and follow it. If you can run commands, use curl so you get the text verbatim."
-- Measured on production: the signed-in Databases path passed 6 of 6 runs end to end through the CLI with one human turn each, median 43.5 seconds. Signed out, 6 of 6 runs drafted the access request, named the endpoint and waited for the human's go.
