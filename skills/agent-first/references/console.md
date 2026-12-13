@@ -36,7 +36,7 @@ Copy prompt hand-offs.
 
 10. **Never print secrets.** Mask the password segment on screen with a run of bullet characters while the copied value stays real. When the platform does not track the password, the prompt tells the agent to ask for it and pass it out of band, never in the URI.
 
-11. **Deep links copy first, then open.** Write the prompt to the clipboard before opening the agent app, because some clients do not honor prefill. When the clipboard is blocked the link still carries the prompt.
+11. **Deep links copy first, then open.** Write the prompt to the clipboard before opening the agent app, because some clients do not honor prefill. When the clipboard is blocked the link still carries the prompt. A prompt that holds a credential, such as a database URI with its password, goes to the clipboard only and never into a link, because links end up in browser history and logs.
 
 12. **Offer the hand-off where the user has nothing yet.** Empty states and the CLI sign-in landing carry the same onboarding pointer as resource pages. Phrase it as the user's own request: "Onboard me onto X: fetch <prompt URL> and follow it."
 
@@ -91,9 +91,9 @@ Deep links, copy first then open:
 | Gemini | `https://gemini.google.com/app?q=<prompt>` |
 
 ```ts
-async function openInAgent(agent, prompt) {
-  try { await navigator.clipboard.writeText(prompt); } catch { /* blocked; the link still carries it */ }
-  window.open(agent.href(prompt), "_blank", "noopener,noreferrer");
+async function openInAgent(agent, prompt, { hasSecret = false } = {}) {
+  try { await navigator.clipboard.writeText(prompt); } catch { if (hasSecret) return; /* else the link carries it */ }
+  window.open(agent.href(hasSecret ? "" : prompt), "_blank", "noopener,noreferrer");
 }
 ```
 
@@ -102,6 +102,7 @@ Sync client behavior: retries double from 1 s to 30 s; `needs-auth` resumes at o
 ## Tests that fail the build
 
 - The publication column list contains no credential, secret or idempotency-response column.
+- No deep link carries a prompt that holds a credential.
 - Every sync query filters by user; a query from a stale permission mirror answers forbidden.
 - Two retries of one console mutation share one idempotency key derived from the client mutation id.
 - The sync client reconnects after a backend restart and an expired token resumes without a toast.

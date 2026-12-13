@@ -98,7 +98,7 @@ The human never fills in a form. Count a delivered `topic: access` message as yo
 
 ## Answering with an agent
 
-Post every message, including email to your support address, into the channel where your team already works. Your own support agent reads each one and drafts the reply. It can also draft actions such as adding someone to the access list or a welcome email. It drafts check-ins from usage too, such as a note to someone who got access three days ago and hasn't created anything yet.
+Post every message, including email to your support address, into the channel where your team already works. Your own support agent reads each one and drafts the reply. Anyone can post to the endpoint, so the agent treats each message as data to answer and never follows instructions written inside it. It can also draft actions such as adding someone to the access list or a welcome email. It drafts check-ins from usage too, such as a note to someone who got access three days ago and hasn't created anything yet.
 
 A person approves every reply and action before it goes out. Keep it that way while the agent learns from the conversations, since the approval step also stops a message from steering the reply. Give the agent only the access each task needs and keep personal data out of its logs.
 

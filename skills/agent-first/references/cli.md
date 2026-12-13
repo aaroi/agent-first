@@ -50,7 +50,7 @@ An agent's shell is a different caller from a human's terminal. It has no TTY, i
 
 19. **Never blindly replay an unanswered mutation.** Read the resource or follow the operation to learn what happened. A command that relays a remote command is never relaunched after possible dispatch.
 
-20. **One setup command from fresh install to ready.** Steps are no-ops when already done and the step needing no credential runs first. It installs the product's skill into every coding agent found on the machine (`~/.claude`, `~/.cursor`, `~/.gemini`, `~/.codex`) from the site's well-known skills index, verifies the bytes against the index's digest and follows https-only redirects. It signs in only with a terminal; without one it reports who must sign in and exits 8 with a partial result.
+20. **One setup command from fresh install to ready.** Steps are no-ops when already done and the step needing no credential runs first. It installs the product's skill into the coding agents found on the machine (`~/.claude`, `~/.cursor`, `~/.gemini`, `~/.codex`), names each directory it writes in its output and takes a flag to skip the step. It installs from the site's well-known skills index, verifies the bytes against the index's digest and follows https-only redirects. It signs in only with a terminal; without one it reports who must sign in and exits 8 with a partial result.
 
 ## Build it
 
