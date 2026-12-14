@@ -64,7 +64,7 @@ Every rule comes from how we built [Nevia by Aiven](https://nevia.cloud), a new 
 
 As of December 8, 2026, Nevia's site scores 100 on afdocs, 100 on Mintlify's Agent Score and Level 5 on isitagentready.
 
-A blog post on how we built it comes out on December 14, 2026.
+Read how we built it in [How to make AI agents love your product](https://aiven.io/blog/make-agents-love-your-product), also on [LinkedIn](https://www.linkedin.com/pulse/how-make-ai-agents-love-your-product-aaro-isosaari-9embf/) and [X](https://x.com/aaroisosaari/status/2132374001531879675).
 
 ## License
 
